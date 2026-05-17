@@ -1,0 +1,49 @@
+services:
+  infogarden-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: infogarden-api
+    ports:
+      - "8767:8000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:?DEEPSEEK_API_KEY is required}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - infogarden_outputs:/app/outputs
+      - ./.env:/app/.env:ro
+      - ../frontend:/app/../frontend:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - distill-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: distill-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - infogarden-api
+    restart: unless-stopped
+    networks:
+      - distill-net
+
+volumes:
+  infogarden_outputs:
+  caddy_data:
+  caddy_config:
+
+networks:
+  distill-net:
+    driver: bridge

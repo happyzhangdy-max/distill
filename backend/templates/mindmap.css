@@ -1,0 +1,527 @@
+/* ============================================
+   🧠 赛博盆景 · 思维导图容器样式
+   覆盖 markmap 默认配色，对齐赛博盆景色彩体系
+   供 article_html.py / mindmap_render.py 引用
+   设计：文森特 @ 2026-05-17
+   ============================================ */
+
+/* ============================================
+   🎨 主题定义
+   ============================================ */
+
+/* --- 深色主题（默认）--- */
+.mindmap-theme-dark,
+[data-mindmap-theme="dark"] {
+    --mm-bg: #0B0B14;
+    --mm-container-bg: radial-gradient(ellipse at 50% 30%, rgba(124, 58, 237, 0.04) 0%, transparent 60%);
+
+    /* 节点颜色（按层级）*/
+    --mm-node-root: #7C3AED;               /* 根节点 — 主紫色 */
+    --mm-node-root-text: #FFFFFF;
+    --mm-node-root-border: rgba(124, 58, 237, 0.4);
+    --mm-node-root-shadow: 0 4px 20px rgba(124, 58, 237, 0.3);
+
+    --mm-node-l1-1: #F59E0B;               /* 第一层 · 金 */
+    --mm-node-l1-2: #E94560;               /* 第一层 · 珊瑚 */
+    --mm-node-l1-3: #4ECCA3;               /* 第一层 · 青绿 */
+    --mm-node-l1-4: #A78BFA;               /* 第一层 · 紫光 */
+    --mm-node-l1-text: #FFFFFF;
+
+    --mm-node-l2: #1A1A2E;                 /* 第二层 — 半透明卡 */
+    --mm-node-l2-border: rgba(125, 58, 237, 0.2);
+    --mm-node-l2-text: #A09AB8;
+    --mm-node-l2-text-hover: #E8E4F0;
+
+    --mm-node-l3: #12121E;                 /* 第三层 — 更淡 */
+    --mm-node-l3-border: rgba(125, 58, 237, 0.1);
+    --mm-node-l3-text: #6C6888;
+
+    /* 连线 */
+    --mm-edge-root: rgba(124, 58, 237, 0.4);
+    --mm-edge-l1: rgba(167, 139, 250, 0.25);
+    --mm-edge-l2: rgba(125, 58, 237, 0.12);
+
+    /* 文字 */
+    --mm-text-primary: #E8E4F0;
+    --mm-text-secondary: #A09AB8;
+    --mm-font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    --mm-font-heading: 'Playfair Display', Georgia, serif;
+    --mm-font-code: 'JetBrains Mono', 'Fira Code', monospace;
+
+    /* 按钮/控件 */
+    --mm-btn-bg: rgba(124, 58, 237, 0.12);
+    --mm-btn-hover: rgba(124, 58, 237, 0.25);
+    --mm-btn-text: #A78BFA;
+    --mm-btn-border: rgba(124, 58, 237, 0.2);
+
+    /* 搜索高亮 */
+    --mm-highlight-bg: rgba(245, 158, 11, 0.2);
+    --mm-highlight-text: #FCD34D;
+}
+
+/* --- 浅色主题 --- */
+.mindmap-theme-light,
+[data-mindmap-theme="light"] {
+    --mm-bg: #FAF8F5;
+    --mm-container-bg: radial-gradient(ellipse at 50% 30%, rgba(212, 160, 23, 0.03) 0%, transparent 60%);
+
+    --mm-node-root: #8B6914;
+    --mm-node-root-text: #FFFFFF;
+    --mm-node-root-border: rgba(139, 105, 20, 0.35);
+    --mm-node-root-shadow: 0 4px 20px rgba(139, 105, 20, 0.15);
+
+    --mm-node-l1-1: #D4A017;
+    --mm-node-l1-2: #C25A3A;
+    --mm-node-l1-3: #3A8B7A;
+    --mm-node-l1-4: #C4A35A;
+    --mm-node-l1-text: #FFFFFF;
+
+    --mm-node-l2: #EDE8E0;
+    --mm-node-l2-border: rgba(180, 150, 120, 0.2);
+    --mm-node-l2-text: #6B6560;
+    --mm-node-l2-text-hover: #2D2A24;
+
+    --mm-node-l3: #F5F1EC;
+    --mm-node-l3-border: rgba(180, 150, 120, 0.1);
+    --mm-node-l3-text: #9A9490;
+
+    --mm-edge-root: rgba(139, 105, 20, 0.35);
+    --mm-edge-l1: rgba(180, 150, 120, 0.2);
+    --mm-edge-l2: rgba(180, 150, 120, 0.1);
+
+    --mm-text-primary: #2D2A24;
+    --mm-text-secondary: #6B6560;
+
+    --mm-btn-bg: rgba(139, 105, 20, 0.08);
+    --mm-btn-hover: rgba(139, 105, 20, 0.15);
+    --mm-btn-text: #8B6914;
+    --mm-btn-border: rgba(139, 105, 20, 0.18);
+
+    --mm-highlight-bg: rgba(212, 160, 23, 0.15);
+    --mm-highlight-text: #8B6914;
+}
+
+/* ============================================
+   📐 容器布局
+   ============================================ */
+.mindmap-container {
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    background: var(--mm-bg);
+    background-image: var(--mm-container-bg);
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--mm-node-l2-border);
+    transition: all 0.3s ease;
+}
+
+.mindmap-container.fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    border-radius: 0;
+    border: none;
+}
+
+/* SVG 容器 （markmap 渲染的目标）*/
+.mindmap-container .markmap {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    font-family: var(--mm-font-family);
+}
+
+/* ============================================
+   🎯 Markmap SVG 元素覆盖
+   ============================================ */
+
+/* --- 根节点 --- */
+.markmap-node[data-depth="0"] circle {
+    fill: var(--mm-node-root);
+    stroke: var(--mm-node-root-border);
+    stroke-width: 2px;
+    filter: drop-shadow(var(--mm-node-root-shadow));
+    transition: all 0.3s ease;
+}
+
+.markmap-node[data-depth="0"] text {
+    fill: var(--mm-node-root-text);
+    font-family: var(--mm-font-heading);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.markmap-node[data-depth="0"] .markmap-foreign {
+    font-family: var(--mm-font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--mm-node-root-text);
+}
+
+/* --- 第一层节点 --- */
+.markmap-node[data-depth="1"] circle {
+    stroke-width: 2px;
+    transition: all 0.3s ease;
+}
+
+/* 第一层 — 4色循环 */
+.markmap-node[data-depth="1"]:nth-child(4n+1) circle {
+    fill: var(--mm-node-l1-1);
+    stroke: rgba(245, 158, 11, 0.3);
+}
+
+.markmap-node[data-depth="1"]:nth-child(4n+2) circle {
+    fill: var(--mm-node-l1-2);
+    stroke: rgba(233, 69, 96, 0.3);
+}
+
+.markmap-node[data-depth="1"]:nth-child(4n+3) circle {
+    fill: var(--mm-node-l1-3);
+    stroke: rgba(78, 204, 163, 0.3);
+}
+
+.markmap-node[data-depth="1"]:nth-child(4n+4) circle {
+    fill: var(--mm-node-l1-4);
+    stroke: rgba(167, 139, 250, 0.3);
+}
+
+.markmap-node[data-depth="1"] text {
+    fill: var(--mm-node-l1-text);
+    font-family: var(--mm-font-family);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.markmap-node[data-depth="1"] .markmap-foreign {
+    font-family: var(--mm-font-family);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mm-node-l1-text);
+}
+
+/* --- 第二层节点 --- */
+.markmap-node[data-depth="2"] circle {
+    fill: var(--mm-node-l2);
+    stroke: var(--mm-node-l2-border);
+    stroke-width: 1.5px;
+    transition: all 0.3s ease;
+}
+
+.markmap-node[data-depth="2"]:hover circle {
+    fill: var(--mm-node-l2-text-hover);
+    stroke: var(--mm-node-root);
+    stroke-width: 2px;
+}
+
+.markmap-node[data-depth="2"] text {
+    fill: var(--mm-node-l2-text);
+    font-size: 13px;
+    font-weight: 500;
+    transition: fill 0.3s ease;
+}
+
+.markmap-node[data-depth="2"]:hover text {
+    fill: var(--mm-node-l2-text-hover);
+}
+
+.markmap-node[data-depth="2"] .markmap-foreign {
+    font-family: var(--mm-font-family);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mm-node-l2-text);
+}
+
+/* --- 第三层及更深节点 --- */
+.markmap-node[data-depth="3"] circle,
+.markmap-node[data-depth="4"] circle,
+.markmap-node[data-depth="5"] circle {
+    fill: var(--mm-node-l3);
+    stroke: var(--mm-node-l3-border);
+    stroke-width: 1px;
+}
+
+.markmap-node[data-depth="3"] text,
+.markmap-node[data-depth="4"] text,
+.markmap-node[data-depth="5"] text {
+    fill: var(--mm-node-l3-text);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.markmap-node[data-depth="3"] .markmap-foreign,
+.markmap-node[data-depth="4"] .markmap-foreign,
+.markmap-node[data-depth="5"] .markmap-foreign {
+    font-family: var(--mm-font-family);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--mm-node-l3-text);
+}
+
+/* ============================================
+   🔗 连线样式
+   ============================================ */
+
+/* markmap 使用 path 元素画连线 */
+.markmap-link line,
+.markmap-link path {
+    stroke: var(--mm-edge-l1);
+    stroke-width: 1.5px;
+    fill: none;
+    transition: all 0.3s ease;
+}
+
+/* 根节点连线 */
+.markmap-node[data-depth="0"] + .markmap-link line,
+.markmap-node[data-depth="0"] ~ .markmap-link line {
+    stroke: var(--mm-edge-root);
+    stroke-width: 2.5px;
+}
+
+/* 第一层连线 */
+.markmap-node[data-depth="1"] + .markmap-link line,
+.markmap-node[data-depth="1"] ~ .markmap-link line {
+    stroke: var(--mm-edge-l1);
+}
+
+/* 更深层连线 */
+.markmap-node[data-depth="2"] + .markmap-link line,
+.markmap-node[data-depth="2"] ~ .markmap-link line {
+    stroke: var(--mm-edge-l2);
+    stroke-width: 1px;
+}
+
+/* 连线 hover 高亮 */
+.markmap-link:hover line,
+.markmap-link:hover path {
+    stroke: var(--mm-node-root);
+    stroke-opacity: 0.5;
+    stroke-width: 2px;
+}
+
+/* ============================================
+   🖱️ 交互控件
+   ============================================ */
+
+/* 缩放控件（markmap 自带）*/
+.mindmap-container .markmap-zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+}
+
+.mindmap-container .markmap-zoom-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--mm-btn-border);
+    background: var(--mm-btn-bg);
+    color: var(--mm-btn-text);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+}
+
+.mindmap-container .markmap-zoom-btn:hover {
+    background: var(--mm-btn-hover);
+    border-color: var(--mm-node-root);
+    color: var(--mm-text-primary);
+    transform: scale(1.1);
+}
+
+.mindmap-container .markmap-zoom-btn:active {
+    transform: scale(0.95);
+}
+
+/* 全屏按钮 */
+.mindmap-fullscreen-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--mm-btn-border);
+    background: var(--mm-btn-bg);
+    color: var(--mm-btn-text);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+    opacity: 0;
+    transition: opacity 0.3s ease, background 0.2s ease;
+}
+
+.mindmap-container:hover .mindmap-fullscreen-btn {
+    opacity: 1;
+}
+
+.mindmap-fullscreen-btn:hover {
+    background: var(--mm-btn-hover);
+    color: var(--mm-text-primary);
+    border-color: var(--mm-node-root);
+}
+
+/* ============================================
+   🏷️ 主题切换器
+   ============================================ */
+.mindmap-theme-switcher {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mindmap-container:hover .mindmap-theme-switcher {
+    opacity: 1;
+}
+
+.mindmap-theme-btn {
+    padding: 4px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--mm-btn-border);
+    background: var(--mm-btn-bg);
+    color: var(--mm-btn-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    user-select: none;
+}
+
+.mindmap-theme-btn.active {
+    background: var(--mm-node-root);
+    color: var(--mm-node-root-text);
+    border-color: var(--mm-node-root);
+}
+
+.mindmap-theme-btn:hover:not(.active) {
+    background: var(--mm-btn-hover);
+    color: var(--mm-text-primary);
+}
+
+/* ============================================
+   📱 搜索/高亮
+   ============================================ */
+.mindmap-container .markmap-node.highlighted circle {
+    filter: brightness(1.3) drop-shadow(0 0 12px var(--mm-node-root));
+}
+
+.mindmap-container .markmap-node.highlighted text {
+    fill: var(--mm-highlight-text);
+    font-weight: 700;
+}
+
+.mindmap-container .markmap-node.highlighted .markmap-foreign {
+    color: var(--mm-highlight-text);
+    font-weight: 700;
+}
+
+/* ============================================
+   📱 响应式
+   ============================================ */
+@media (max-width: 768px) {
+    .mindmap-container {
+        min-height: 320px;
+        border-radius: 12px;
+    }
+
+    .mindmap-container .markmap-zoom-controls {
+        bottom: 12px;
+        right: 12px;
+    }
+
+    .mindmap-container .markmap-zoom-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .mindmap-fullscreen-btn,
+    .mindmap-theme-switcher {
+        opacity: 1;
+    }
+
+    .mindmap-fullscreen-btn {
+        top: 12px;
+        right: 12px;
+    }
+
+    .mindmap-theme-switcher {
+        top: 12px;
+        left: 12px;
+    }
+}
+
+/* ============================================
+   🎬 入场动效
+   ============================================ */
+@keyframes mindmapFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.mindmap-container.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+}
+
+.mindmap-container.loading::after {
+    content: '🌱 正在生长思维导图...';
+    font-family: var(--mm-font-family);
+    font-size: 16px;
+    color: var(--mm-text-secondary);
+    animation: mindmapPulse 1.5s ease infinite;
+}
+
+@keyframes mindmapPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* ============================================
+   🎨 打印
+   ============================================ */
+@media print {
+    .mindmap-container {
+        border: 1px solid #ccc;
+        min-height: 300px;
+    }
+
+    .mindmap-fullscreen-btn,
+    .mindmap-theme-switcher,
+    .mindmap-container .markmap-zoom-controls {
+        display: none;
+    }
+}

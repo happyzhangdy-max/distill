@@ -1,0 +1,10 @@
+知萃.com, distillai.online, distillai.cloud, distillai.vip {
+    reverse_proxy infogarden-api:8000
+
+    @protected {
+        path /docs* /openapi.json /redoc*
+    }
+    basicauth @protected {
+        admin $2a$14$P4P7TQ4UCDzFW81khBrF8O8YJHZm2l.ke/yp0HHhgBb/MGDnIAvF6
+    }
+}

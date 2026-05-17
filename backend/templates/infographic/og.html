@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{COLOR_THEME}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} — 赛博盆景 · Infographic</title>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   🎨 赛博盆景 · Infographic OG (1200×630)
+   ============================================ */
+
+/* --- 主题系统（继承花园配色）--- */
+[data-theme="dusk"] {
+    --bg-deepest: #0B0B14;
+    --bg-elevated: #1A1A2E;
+    --bg-active: #222240;
+    --border-subtle: rgba(125, 58, 237, 0.15);
+    --border-soft: rgba(125, 58, 237, 0.25);
+    --accent-primary: #7C3AED;
+    --accent-glow: #A78BFA;
+    --accent-gold: #F59E0B;
+    --accent-gold-light: #FCD34D;
+    --accent-coral: #E94560;
+    --text-primary: #E8E4F0;
+    --text-secondary: #A09AB8;
+    --text-tertiary: #6C6888;
+    --card-bg: rgba(18, 18, 30, 0.75);
+    --card-border: rgba(125, 58, 237, 0.18);
+    --tag-bg: rgba(124, 58, 237, 0.12);
+    --tag-text: #A78BFA;
+    --gradient-header: linear-gradient(135deg, #1A0A2E 0%, #2D1B69 40%, #7C3AED 70%, #F59E0B 100%);
+    --gradient-accent: linear-gradient(135deg, #7C3AED, #F59E0B);
+    --bg-glow: radial-gradient(ellipse at 80% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 60%),
+               radial-gradient(ellipse at 20% 80%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+    --divider-color: rgba(125, 58, 237, 0.15);
+    --badge-bg: linear-gradient(135deg, #7C3AED, #A78BFA);
+}
+
+[data-theme="dawn"] {
+    --bg-deepest: #FAF8F5;
+    --bg-elevated: #EDE8E0;
+    --bg-active: #E0D8CC;
+    --border-subtle: rgba(180, 150, 120, 0.15);
+    --border-soft: rgba(180, 150, 120, 0.25);
+    --accent-primary: #8B6914;
+    --accent-glow: #C4A35A;
+    --accent-gold: #D4A017;
+    --accent-gold-light: #E8C86A;
+    --accent-coral: #C25A3A;
+    --text-primary: #2D2A24;
+    --text-secondary: #6B6560;
+    --text-tertiary: #9A9490;
+    --card-bg: rgba(245, 241, 236, 0.85);
+    --card-border: rgba(180, 150, 120, 0.18);
+    --tag-bg: rgba(139, 105, 20, 0.08);
+    --tag-text: #8B6914;
+    --gradient-header: linear-gradient(135deg, #EDE8E0 0%, #E8DCC8 40%, #D4A017 70%, #C4A35A 100%);
+    --gradient-accent: linear-gradient(135deg, #8B6914, #D4A017);
+    --bg-glow: radial-gradient(ellipse at 80% 20%, rgba(212, 160, 23, 0.06) 0%, transparent 60%),
+               radial-gradient(ellipse at 20% 80%, rgba(139, 105, 20, 0.04) 0%, transparent 50%);
+    --divider-color: rgba(180, 150, 120, 0.15);
+    --badge-bg: linear-gradient(135deg, #8B6914, #C4A35A);
+}
+
+[data-theme="aurora"] {
+    --bg-deepest: #060B18;
+    --bg-elevated: #141E3A;
+    --bg-active: #1C2850;
+    --border-subtle: rgba(56, 189, 248, 0.12);
+    --border-soft: rgba(56, 189, 248, 0.20);
+    --accent-primary: #38BDF8;
+    --accent-glow: #7DD3FC;
+    --accent-gold: #A78BFA;
+    --accent-gold-light: #C4B5FD;
+    --accent-coral: #34D399;
+    --text-primary: #E8EEFF;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #64748B;
+    --card-bg: rgba(12, 20, 40, 0.75);
+    --card-border: rgba(56, 189, 248, 0.15);
+    --tag-bg: rgba(56, 189, 248, 0.10);
+    --tag-text: #7DD3FC;
+    --gradient-header: linear-gradient(135deg, #060B18 0%, #0C2850 40%, #38BDF8 70%, #A78BFA 100%);
+    --gradient-accent: linear-gradient(135deg, #38BDF8, #A78BFA);
+    --bg-glow: radial-gradient(ellipse at 80% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 60%),
+               radial-gradient(ellipse at 20% 80%, rgba(167, 139, 250, 0.05) 0%, transparent 50%);
+    --divider-color: rgba(56, 189, 248, 0.12);
+    --badge-bg: linear-gradient(135deg, #38BDF8, #7DD3FC);
+}
+
+/* ============================================
+   📐 OG 卡片布局 (1200×630 | 固定视口)
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--bg-deepest);
+    background-image: var(--bg-glow);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 装饰粒子线 */
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 150px 450px, var(--accent-primary) 0, transparent 1px),
+        radial-gradient(circle at 350px 150px, var(--accent-gold) 0, transparent 1px),
+        radial-gradient(circle at 700px 500px, var(--accent-glow) 0, transparent 1px),
+        radial-gradient(circle at 950px 200px, var(--accent-primary) 0, transparent 1px),
+        radial-gradient(circle at 1100px 400px, var(--accent-gold) 0, transparent 1px);
+    background-size: 1px 1px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ============================================
+   🏷️ 顶部装饰条
+   ============================================ */
+.top-bar {
+    height: 4px;
+    background: var(--gradient-accent);
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+/* ============================================
+   📦 主内容区
+   ============================================ */
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 32px 16px;
+    position: relative;
+    z-index: 1;
+}
+
+/* --- 标题区 --- */
+.header-area {
+    margin-bottom: 8px;
+}
+
+.category-tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-subtle);
+}
+
+.title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.2;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    max-width: 90%;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 4px;
+    max-width: 85%;
+}
+
+/* --- 分割线 --- */
+.divider {
+    height: 1px;
+    background: var(--divider-color);
+    margin: 0 0 8px 0;
+    flex-shrink: 0;
+}
+
+/* --- 概念列表区 --- */
+.concepts-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;  /* flex overflow */
+}
+
+.concept-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.concept-badge {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--badge-bg);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.concept-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.concept-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1px;
+    line-height: 1.3;
+}
+
+.concept-summary {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- 关系连线（装饰性 SVG）--- */
+.relations-area {
+    flex-shrink: 0;
+    margin: 6px 0 0 20px;
+    position: relative;
+}
+
+.relations-svg {
+    width: 100%;
+    height: 24px;
+}
+
+/* --- 底部：标签 + 品牌 --- */
+.bottom-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    flex-shrink: 0;
+}
+
+.tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 14px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-left: 16px;
+}
+
+.brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gradient-accent);
+}
+
+/* ============================================
+   🔗 关系线 SVG 装饰
+   ============================================ */
+.relation-line {
+    stroke: var(--accent-primary);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    fill: none;
+    opacity: 0.4;
+}
+
+/* ============================================
+   📱 预览安全（打印/截图用）
+   ============================================ */
+@media print {
+    body { margin: 0; }
+}
+</style>
+</head>
+<body>
+<div class="top-bar"></div>
+<div class="content">
+    <!-- 标题区 -->
+    <div class="header-area">
+        <div class="category-tag">{{CATEGORY}}</div>
+        <h1 class="title">{{TITLE}}</h1>
+        <div class="subtitle">{{SUBTITLE}}</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 概念列表 -->
+    <div class="concepts-area">
+        {{CONCEPTS_HTML}}
+    </div>
+
+    <!-- 关系连线（可选）-->
+    <div class="relations-area">{{RELATIONS_SVG}}</div>
+
+    <!-- 底部：标签 + 品牌 -->
+    <div class="bottom-area">
+        <div class="tags-row">{{TAGS_HTML}}</div>
+        <div class="brand">
+            <span class="brand-dot"></span>
+            赛博盆景 · infogarden
+        </div>
+    </div>
+</div>
+</body>
+</html>

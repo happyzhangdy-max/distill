@@ -1,0 +1,159 @@
+"""
+ArticleHTMLFormat — 长文模式
+把 concepts 按逻辑顺序串成一篇文章，概念之间用过渡段落串联。
+输出干净 HTML body 内容（CSS 由文森特提供）。
+"""
+from .base import BaseOutputFormat, register_format
+
+TRANSITION_TEMPLATES = [
+    "在此基础上，{next} 进一步探讨了相关维度。",
+    "接下来，{next} 为我们揭示了另一个重要面向。",
+    "与上述观点紧密相关的是 {next}，这从另一个角度支撑了整体论述。",
+    "值得注意的是，{next} 提出了一个关键视角。",
+    "从这一思路延展开，{next} 给出了更具体的阐述。",
+    "进一步来看，{next} 补充了重要的背景信息。",
+    "与此相辅相成的是 {next}，它回应了前面的讨论。",
+    "顺着这个逻辑，{next} 自然成为下一个讨论重点。",
+    "深入分析后，{next} 的概念逐渐浮出水面。",
+    "从不同维度看，{next} 提供了一个有趣的补充视角。",
+]
+
+
+@register_format
+class ArticleHTMLFormat(BaseOutputFormat):
+    format_name = "article_html"
+    file_extension = ".html"
+    label = "长文模式"
+
+    def render(
+        self, concepts, relations, metadata, transcript, title=None
+    ) -> str:
+        if not concepts:
+            return "<div class='article-body'><p>No concepts to render.</p></div>"
+
+        if title is None:
+            title = metadata.get(
+                "title", transcript.get("video_id", "Untitled")
+            )
+
+        # Sort: group 1 (core) first, then group 2 (important), then group 3 (detail)
+        sorted_concepts = sorted(concepts, key=lambda c: c.get("group", 2))
+        parts = []
+
+        # ── Title ──
+        parts.append(
+            f'<div class="article-body">'
+        )
+        parts.append(
+            f'<h1 class="article-title">{self._escape(title)}</h1>'
+        )
+        parts.append(
+            f'<p class="article-meta">📺 基于视频分析 · '
+            f'{len(concepts)} 个核心概念</p>'
+        )
+
+        # ── Introduction (导语) ──
+        intro_text = (
+            "本视频围绕多个关键概念展开，以下是对核心内容的系统性梳理。"
+            "文章按照逻辑顺序串联各个概念，帮助你更好地理解视频的内在脉络。"
+        )
+        parts.append(f'<div class="article-intro"><p>{intro_text}</p></div>')
+
+        # ── Body — concept sections ──
+        n = len(sorted_concepts)
+        for i, c in enumerate(sorted_concepts):
+            c_name = c.get("name", f"概念 {i + 1}")
+            c_summary = c.get("summary", "")
+            c_detail = c.get("detail", "")
+            c_quotes = c.get("quotes", []) or []
+            c_rels = c.get("relations", []) or []
+
+            # Section heading
+            parts.append(
+                f'<h2 id="concept-{i + 1}">'
+                f'<span class="concept-number">{i + 1}.</span> '
+                f'{self._escape(c_name)}</h2>'
+            )
+
+            if c_summary:
+                parts.append(
+                    f'<p class="concept-summary">{self._escape(c_summary)}</p>'
+                )
+
+            if c_detail:
+                parts.append(
+                    f'<div class="concept-detail">'
+                    f'<p>{self._escape(c_detail)}</p></div>'
+                )
+
+            # Quotes as blockquotes
+            for q in c_quotes:
+                if q:
+                    parts.append(
+                        f'<blockquote class="concept-quote">'
+                        f'&ldquo;{self._escape(q)}&rdquo;</blockquote>'
+                    )
+
+            # Related concepts note
+            if c_rels:
+                rels_text = "、".join(c_rels)
+                parts.append(
+                    f'<p class="concept-related">'
+                    f'<strong>关联概念：</strong>'
+                    f'{self._escape(rels_text)}</p>'
+                )
+
+            # ── Transition to next concept ──
+            if i < n - 1:
+                next_name = sorted_concepts[i + 1].get("name", "")
+                tpl = TRANSITION_TEMPLATES[i % len(TRANSITION_TEMPLATES)]
+                parts.append(
+                    f'<p class="concept-transition">{tpl.format(next=next_name)}</p>'
+                )
+
+        # ── Conclusion (总结) ──
+        all_names = [
+            c.get("name", "") for c in sorted_concepts if c.get("name")
+        ]
+        if all_names:
+            core_names = "、".join(all_names[:5])
+            conclusion = (
+                f"综上所述，本视频探讨了{core_names}"
+            )
+            if len(all_names) > 5:
+                conclusion += f" 等 {len(all_names)} 个核心概念"
+            conclusion += (
+                "。这些概念相互交织，共同构成了完整的知识体系。"
+                "通过对以上内容的梳理，我们可以更系统地理解视频的核心思想。"
+            )
+            parts.append(
+                f'<div class="article-conclusion">'
+                f'<h2>总结</h2><p>{conclusion}</p></div>'
+            )
+
+        # ── Source link ──
+        vid = transcript.get("video_id", "unknown")
+        parts.append(
+            f'<p class="article-source">'
+            f'🔗 视频来源：<a href="https://youtu.be/{vid}" '
+            f'target="_blank">{self._escape(title)}</a></p>'
+        )
+
+        parts.append("</div>")
+        return "\n".join(parts)
+
+    def render_preview(self, result_data: dict) -> str:
+        concepts = result_data.get("concepts", [])
+        return f"📄 长文模式 · {len(concepts)} 个概念串联成文"
+
+    @staticmethod
+    def _escape(text):
+        if not text:
+            return ""
+        return (
+            text.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+            .replace("'", "&#39;")
+        )

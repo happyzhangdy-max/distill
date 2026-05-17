@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{COLOR_THEME|dusk}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} — 赛博盆景 · 深度长图</title>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   🎨 赛博盆景 · Infographic 长图 (1080×1920)
+   ============================================ */
+
+/* --- 主题系统（与 OG 模板共享）--- */
+[data-theme="dusk"] {
+    --bg-deepest: #0B0B14;
+    --bg-surface: #12121E;
+    --bg-elevated: #1A1A2E;
+    --bg-active: #222240;
+    --border-subtle: rgba(125, 58, 237, 0.15);
+    --border-soft: rgba(125, 58, 237, 0.25);
+    --accent-primary: #7C3AED;
+    --accent-glow: #A78BFA;
+    --accent-gold: #F59E0B;
+    --accent-gold-light: #FCD34D;
+    --accent-coral: #E94560;
+    --accent-teal: #4ECCA3;
+    --text-primary: #E8E4F0;
+    --text-secondary: #A09AB8;
+    --text-tertiary: #6C6888;
+    --card-bg: rgba(18, 18, 30, 0.75);
+    --card-border: rgba(125, 58, 237, 0.18);
+    --tag-bg: rgba(124, 58, 237, 0.12);
+    --tag-text: #A78BFA;
+    --gradient-accent: linear-gradient(135deg, #7C3AED, #F59E0B);
+    --gradient-text: linear-gradient(135deg, #A78BFA, #FCD34D);
+    --gradient-header: linear-gradient(180deg, rgba(26, 10, 46, 0.95) 0%, rgba(18, 18, 30, 0) 100%);
+    --bg-glow: radial-gradient(ellipse at 50% 0%, rgba(124, 58, 237, 0.06) 0%, transparent 60%);
+    --divider-color: rgba(125, 58, 237, 0.12);
+    --badge-bg: linear-gradient(135deg, #7C3AED, #A78BFA);
+    --quote-bg: rgba(245, 158, 11, 0.05);
+    --quote-border: rgba(245, 158, 11, 0.3);
+    --line-color: rgba(124, 58, 237, 0.2);
+}
+
+[data-theme="dawn"] {
+    --bg-deepest: #FAF8F5;
+    --bg-surface: #F5F1EC;
+    --bg-elevated: #EDE8E0;
+    --bg-active: #E0D8CC;
+    --border-subtle: rgba(180, 150, 120, 0.15);
+    --border-soft: rgba(180, 150, 120, 0.25);
+    --accent-primary: #8B6914;
+    --accent-glow: #C4A35A;
+    --accent-gold: #D4A017;
+    --accent-gold-light: #E8C86A;
+    --accent-coral: #C25A3A;
+    --accent-teal: #3A8B7A;
+    --text-primary: #2D2A24;
+    --text-secondary: #6B6560;
+    --text-tertiary: #9A9490;
+    --card-bg: rgba(245, 241, 236, 0.85);
+    --card-border: rgba(180, 150, 120, 0.18);
+    --tag-bg: rgba(139, 105, 20, 0.08);
+    --tag-text: #8B6914;
+    --gradient-accent: linear-gradient(135deg, #8B6914, #D4A017);
+    --gradient-text: linear-gradient(135deg, #8B6914, #E8C86A);
+    --gradient-header: linear-gradient(180deg, rgba(237, 232, 224, 0.95) 0%, rgba(245, 241, 236, 0) 100%);
+    --bg-glow: radial-gradient(ellipse at 50% 0%, rgba(212, 160, 23, 0.04) 0%, transparent 60%);
+    --divider-color: rgba(180, 150, 120, 0.12);
+    --badge-bg: linear-gradient(135deg, #8B6914, #C4A35A);
+    --quote-bg: rgba(212, 160, 23, 0.04);
+    --quote-border: rgba(212, 160, 23, 0.25);
+    --line-color: rgba(139, 105, 20, 0.15);
+}
+
+[data-theme="aurora"] {
+    --bg-deepest: #060B18;
+    --bg-surface: #0C1428;
+    --bg-elevated: #141E3A;
+    --bg-active: #1C2850;
+    --border-subtle: rgba(56, 189, 248, 0.12);
+    --border-soft: rgba(56, 189, 248, 0.20);
+    --accent-primary: #38BDF8;
+    --accent-glow: #7DD3FC;
+    --accent-gold: #A78BFA;
+    --accent-gold-light: #C4B5FD;
+    --accent-coral: #34D399;
+    --accent-teal: #22D3EE;
+    --text-primary: #E8EEFF;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #64748B;
+    --card-bg: rgba(12, 20, 40, 0.75);
+    --card-border: rgba(56, 189, 248, 0.15);
+    --tag-bg: rgba(56, 189, 248, 0.10);
+    --tag-text: #7DD3FC;
+    --gradient-accent: linear-gradient(135deg, #38BDF8, #A78BFA);
+    --gradient-text: linear-gradient(135deg, #7DD3FC, #C4B5FD);
+    --gradient-header: linear-gradient(180deg, rgba(6, 11, 24, 0.95) 0%, rgba(12, 20, 40, 0) 100%);
+    --bg-glow: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.05) 0%, transparent 60%);
+    --divider-color: rgba(56, 189, 248, 0.10);
+    --badge-bg: linear-gradient(135deg, #38BDF8, #7DD3FC);
+    --quote-bg: rgba(167, 139, 250, 0.05);
+    --quote-border: rgba(167, 139, 250, 0.25);
+    --line-color: rgba(56, 189, 248, 0.15);
+}
+
+/* ============================================
+   📐 长图布局 (1080×1920 | 固定宽度可滚动)
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    width: 1080px;
+    min-height: 1920px;
+    background: var(--bg-deepest);
+    background-image: var(--bg-glow);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.6;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    padding: 0;
+}
+
+/* 背景装饰点阵 */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    width: 1080px;
+    height: 100%;
+    background:
+        radial-gradient(circle at 120px 800px, var(--accent-primary) 0, transparent 1px),
+        radial-gradient(circle at 400px 300px, var(--accent-gold) 0, transparent 1px),
+        radial-gradient(circle at 800px 1200px, var(--accent-glow) 0, transparent 1px),
+        radial-gradient(circle at 200px 1500px, var(--accent-teal) 0, transparent 1px),
+        radial-gradient(circle at 950px 600px, var(--accent-coral) 0, transparent 1px);
+    background-size: 1px 1px;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ============================================
+   🏗️ 内容容器
+   ============================================ */
+.container {
+    position: relative;
+    z-index: 1;
+    padding: 0;
+    width: 100%;
+}
+
+/* ============================================
+   🎯 Hero 区 — 标题横幅
+   ============================================ */
+.hero {
+    padding: 60px 56px 48px;
+    background: var(--gradient-header);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 56px;
+    right: 56px;
+    height: 1px;
+    background: var(--divider-color);
+}
+
+.hero-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-subtle);
+}
+
+.hero-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.15;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    max-width: 85%;
+    margin-bottom: 12px;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 80%;
+}
+
+.hero-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+}
+
+.hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hero-meta-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    opacity: 0.5;
+}
+
+/* ============================================
+   📊 统计摘要条
+   ============================================ */
+.stats-bar {
+    display: flex;
+    gap: 0;
+    margin: 0 56px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--divider-color);
+}
+
+.stat-item {
+    flex: 1;
+    text-align: center;
+    border-right: 1px solid var(--divider-color);
+    padding: 0 16px;
+}
+
+.stat-item:last-child {
+    border-right: none;
+}
+
+.stat-number {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 28px;
+    font-weight: 800;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* ============================================
+   📋 核心概念区
+   ============================================ */
+.concepts-section {
+    padding: 36px 56px 24px;
+}
+
+.section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+
+.concepts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.concept-card {
+    display: flex;
+    gap: 20px;
+    padding: 20px 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+/* 卡片之间的装饰连接线 */
+.concept-card:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 44px;
+    width: 1px;
+    height: 10px;
+    background: var(--line-color);
+}
+
+.concept-number {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--badge-bg);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+
+.concept-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.concept-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    line-height: 1.3;
+}
+
+.concept-summary {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 8px;
+}
+
+.concept-detail {
+    font-size: 14px;
+    color: var(--text-tertiary);
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.concept-quote {
+    padding: 10px 14px;
+    background: var(--quote-bg);
+    border-left: 3px solid var(--quote-border);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.concept-relations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.relation-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--border-subtle);
+}
+
+/* ============================================
+   🏷️ 关键词标签区
+   ============================================ */
+.tags-section {
+    padding: 8px 56px 32px;
+}
+
+.tags-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-pill {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border-soft);
+    transition: all 0.2s ease;
+}
+
+/* ============================================
+   📝 额外段落区（可选）
+   ============================================ */
+.extra-section {
+    padding: 0 56px 32px;
+}
+
+.extra-card {
+    padding: 24px 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.extra-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.extra-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* ============================================
+   🦶 底部品牌区
+   ============================================ */
+.footer {
+    padding: 24px 56px;
+    border-top: 1px solid var(--divider-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--gradient-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.footer-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.footer-sub {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.footer-url {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-family: 'JetBrains Mono', monospace;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- Hero 标题区 -->
+    <div class="hero">
+        <div class="hero-badge">{{CATEGORY|INFOGRAPHIC}}</div>
+        <h1 class="hero-title">{{TITLE}}</h1>
+        <p class="hero-subtitle">{{SUBTITLE}}</p>
+        <div class="hero-meta">
+            <span class="hero-meta-item">{{META_SOURCE|yt2garden}}</span>
+            <span class="hero-meta-dot"></span>
+            <span class="hero-meta-item">{{META_DATE}}</span>
+            <span class="hero-meta-dot"></span>
+            <span class="hero-meta-item">{{META_CONCEPT_COUNT}} core concepts</span>
+        </div>
+    </div>
+
+    <!-- 统计摘要条 -->
+    <div class="stats-bar">{{STATS_HTML}}</div>
+
+    <!-- 核心概念区 -->
+    <div class="concepts-section">
+        <div class="section-label">✦ Core Concepts</div>
+        <div class="concepts-list">
+            {{CONCEPTS_HTML}}
+        </div>
+    </div>
+
+    <!-- 关键词标签区 -->
+    <div class="tags-section">
+        <div class="tags-label">✦ Keywords</div>
+        <div class="tags-cloud">{{TAGS_HTML}}</div>
+    </div>
+
+    <!-- 额外内容区（可选）-->
+    <div class="extra-section">{{EXTRA_HTML}}</div>
+
+    <!-- 底部品牌 -->
+    <div class="footer">
+        <div class="footer-brand">
+            <div class="footer-logo">🌱</div>
+            <div>
+                <div class="footer-name">赛博盆景</div>
+                <div class="footer-sub">infogarden · digital knowledge</div>
+            </div>
+        </div>
+        <div class="footer-url">infogarden.app</div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+Collecting bilibili-api-python
+  Downloading bilibili_api_python-17.4.1-py3-none-any.whl.metadata (11 kB)
+Requirement already satisfied: beautifulsoup4 in i:\program files\python312\lib\site-packages (from bilibili-api-python) (4.14.3)
+Requirement already satisfied: colorama in i:\program files\python312\lib\site-packages (from bilibili-api-python) (0.4.6)
+Collecting lxml (from bilibili-api-python)
+  Downloading lxml-6.1.0-cp312-cp312-win_amd64.whl.metadata (4.1 kB)
+Requirement already satisfied: pyyaml in i:\program files\python312\lib\site-packages (from bilibili-api-python) (6.0.3)
+Collecting brotli (from bilibili-api-python)
+  Downloading brotli-1.2.0-cp312-cp312-win_amd64.whl.metadata (6.3 kB)
+Collecting qrcode (from bilibili-api-python)
+  Downloading qrcode-8.2-py3-none-any.whl.metadata (17 kB)
+Requirement already satisfied: APScheduler in i:\program files\python312\lib\site-packages (from bilibili-api-python) (3.11.2)
+Requirement already satisfied: pillow in i:\program files\python312\lib\site-packages (from bilibili-api-python) (12.2.0)
+Requirement already satisfied: yarl in i:\program files\python312\lib\site-packages (from bilibili-api-python) (1.23.0)
+Collecting pycryptodomex (from bilibili-api-python)
+  Downloading pycryptodomex-3.23.0-cp37-abi3-win_amd64.whl.metadata (3.5 kB)
+Collecting qrcode_terminal (from bilibili-api-python)
+  Downloading qrcode-terminal-0.8.tar.gz (1.7 kB)
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: PyJWT in i:\program files\python312\lib\site-packages (from bilibili-api-python) (2.12.1)
+Requirement already satisfied: tzlocal>=3.0 in i:\program files\python312\lib\site-packages (from APScheduler->bilibili-api-python) (5.3.1)
+Requirement already satisfied: soupsieve>=1.6.1 in i:\program files\python312\lib\site-packages (from beautifulsoup4->bilibili-api-python) (2.8.3)
+Requirement already satisfied: typing-extensions>=4.0.0 in i:\program files\python312\lib\site-packages (from beautifulsoup4->bilibili-api-python) (4.15.0)
+Requirement already satisfied: idna>=2.0 in i:\program files\python312\lib\site-packages (from yarl->bilibili-api-python) (2.10)
+Requirement already satisfied: multidict>=4.0 in i:\program files\python312\lib\site-packages (from yarl->bilibili-api-python) (6.7.1)
+Requirement already satisfied: propcache>=0.2.1 in i:\program files\python312\lib\site-packages (from yarl->bilibili-api-python) (0.4.1)
+Requirement already satisfied: tzdata in i:\program files\python312\lib\site-packages (from tzlocal>=3.0->APScheduler->bilibili-api-python) (2026.2)
+Downloading bilibili_api_python-17.4.1-py3-none-any.whl (387 kB)
+Downloading brotli-1.2.0-cp312-cp312-win_amd64.whl (369 kB)
+Downloading lxml-6.1.0-cp312-cp312-win_amd64.whl (4.0 MB)
+   ---------------------------------------- 4.0/4.0 MB 59.3 MB/s eta 0:00:00
+Downloading pycryptodomex-3.23.0-cp37-abi3-win_amd64.whl (1.8 MB)
+   ---------------------------------------- 1.8/1.8 MB 49.7 MB/s eta 0:00:00
+Downloading qrcode-8.2-py3-none-any.whl (45 kB)
+Building wheels for collected packages: qrcode_terminal
+  Building wheel for qrcode_terminal (setup.py): started
+  Building wheel for qrcode_terminal (setup.py): finished with status 'done'
+  Created wheel for qrcode_terminal: filename=qrcode_terminal-0.8-py3-none-any.whl size=2661 sha256=1a91d69d50b66a7b5387248060178f24fc466e90b9852cce6996259eca6f9323
+  Stored in directory: i:\ai_models\pip_cache\wheels\85\5d\55\46b47c3b747fceec93872da9dcac288594a8c067e57573fb62
+Successfully built qrcode_terminal
+Installing collected packages: brotli, qrcode, pycryptodomex, lxml, qrcode_terminal, bilibili-api-python
+Successfully installed bilibili-api-python-17.4.1 brotli-1.2.0 lxml-6.1.0 pycryptodomex-3.23.0 qrcode-8.2 qrcode_terminal-0.8
+
+[notice] A new release of pip is available: 24.3.1 -> 26.1.1
+[notice] To update, run: python.exe -m pip install --upgrade pip

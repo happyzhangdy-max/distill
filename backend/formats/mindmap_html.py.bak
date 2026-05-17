@@ -1,0 +1,103 @@
+"""
+MindmapHTMLFormat — 思维导图
+Concepts → Markdown 层级列表 → markmap CDN 渲染交互式思维导图。
+输出完整 HTML 页面。
+"""
+from .base import BaseOutputFormat, register_format
+
+
+@register_format
+class MindmapHTMLFormat(BaseOutputFormat):
+    format_name = "mindmap_html"
+    file_extension = ".html"
+    label = "思维导图"
+
+    def render(
+        self, concepts, relations, metadata, transcript, title=None
+    ) -> str:
+        if not concepts:
+            return "<html><body><p>No concepts to render.</p></body></html>"
+
+        if title is None:
+            title = metadata.get(
+                "title", transcript.get("video_id", "Untitled")
+            )
+
+        # Build Markdown hierarchy for markmap
+        md_lines = [f"# {title}"]
+
+        # Sort: group 1 (core) first
+        sorted_concepts = sorted(concepts, key=lambda c: c.get("group", 2))
+
+        for c in sorted_concepts:
+            c_name = c.get("name", "概念")
+            c_summary = c.get("summary", "")
+            c_detail = c.get("detail", "")
+            c_quotes = c.get("quotes", []) or []
+            c_rels = c.get("relations", []) or []
+
+            md_lines.append(f"## {c_name}")
+
+            if c_summary:
+                md_lines.append(f"- {c_summary}")
+
+            if c_detail:
+                detail_short = (
+                    c_detail[:150] + ("…" if len(c_detail) > 150 else "")
+                )
+                md_lines.append(f"  - {detail_short}")
+
+            # Max 2 quotes for readability
+            for q in c_quotes[:2]:
+                if q:
+                    q_short = q[:80] + ("…" if len(q) > 80 else "")
+                    md_lines.append(f"  - 💬 {q_short}")
+
+            if c_rels:
+                rels_str = " · ".join(c_rels)
+                md_lines.append(f"  - 🔗 {rels_str}")
+
+        md_content = "\n".join(md_lines)
+
+        html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{self._escape(title)} — 思维导图</title>
+<style>
+  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+  html, body {{ width: 100%; height: 100%; background: #0B0B14; overflow: hidden; }}
+  #mindmap-container {{ width: 100vw; height: 100vh; }}
+  .markmap {{ width: 100%; height: 100%; }}
+  .markmap-foreign {{ font-family: 'Inter', -apple-system, sans-serif; }}
+  .markmap-foreign svg {{ background: #0B0B14; }}
+</style>
+</head>
+<body>
+<div id="mindmap-container">
+  <div class="markmap">
+<!-- mindmap-markdown -->
+{md_content}
+<!-- /mindmap-markdown -->
+  </div>
+</div>
+<script src="https://unpkg.com/markmap-autoloader"></script>
+</body>
+</html>"""
+        return html
+
+    def render_preview(self, result_data: dict) -> str:
+        concepts = result_data.get("concepts", [])
+        return f"🧠 思维导图 · {len(concepts)} 个节点可交互探索"
+
+    @staticmethod
+    def _escape(text):
+        if not text:
+            return ""
+        return (
+            text.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+        )

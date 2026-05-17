@@ -1,0 +1,28 @@
+﻿# =============================================================================
+# Distill Backend — Python dependencies
+# =============================================================================
+# Core web framework
+fastapi>=0.115.0,<1.0
+uvicorn[standard]>=0.34.0,<1.0
+
+# YouTube subtitle extraction (via yt-dlp, no API key needed)
+# youtube_transcript_api replaced by yt-dlp --write-auto-subs
+
+# AI API client (DeepSeek via OpenAI-compatible API)
+openai>=1.60.0,<2.0
+
+# Environment variable loading
+python-dotenv>=1.1.0,<2.0
+
+# Bilibili API support (optional — install only if using Bilibili source)
+bilibili-api-python>=17.0.0,<18.0
+
+# Pydantic validation (included with FastAPI)
+# pydantic>=2.0
+
+# Playwright — infographic screenshot engine (HTML+CSS → PNG)
+playwright>=1.50.0,<2.0
+
+# Audio transcription fallback — faster-whisper (CTranslate2, no PyTorch)
+faster-whisper>=1.0.0,<2.0
+yt-dlp>=2024.0.0

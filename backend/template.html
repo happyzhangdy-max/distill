@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dusk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}} — 赛博盆景</title>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+/* ============================================
+   🎨 赛博盆景 · 主题系统
+   ============================================ */
+
+/* --- 主题 1: 暮色花园（默认）--- */
+[data-theme="dusk"] {
+    --bg-deepest: #0B0B14;
+    --bg-surface: #12121E;
+    --bg-elevated: #1A1A2E;
+    --bg-active: #222240;
+    --border-subtle: rgba(125, 58, 237, 0.15);
+    --border-soft: rgba(125, 58, 237, 0.25);
+    --border-accent: rgba(125, 58, 237, 0.4);
+    --accent-primary: #7C3AED;
+    --accent-glow: #A78BFA;
+    --accent-gold: #F59E0B;
+    --accent-gold-light: #FCD34D;
+    --accent-coral: #E94560;
+    --accent-teal: #4ECCA3;
+    --text-primary: #E8E4F0;
+    --text-secondary: #A09AB8;
+    --text-tertiary: #6C6888;
+    --card-bg: rgba(18, 18, 30, 0.75);
+    --card-border: rgba(125, 58, 237, 0.18);
+    --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --card-shadow-hover: 0 12px 48px rgba(125, 58, 237, 0.15);
+    --header-gradient: linear-gradient(135deg, #1A0A2E 0%, #2D1B69 40%, #7C3AED 70%, #F59E0B 100%);
+    --header-glow: 0 0 80px rgba(125, 58, 237, 0.15);
+    --stat-bg: rgba(18, 18, 30, 0.6);
+    --graph-bg: #0B0B14;
+    --graph-node-main: #7C3AED;
+    --graph-node-sub: #F59E0B;
+    --graph-node-rel: #E94560;
+    --graph-edge: rgba(167, 139, 250, 0.3);
+    --graph-edge-highlight: rgba(245, 158, 11, 0.6);
+    --tab-bg: rgba(18, 18, 30, 0.5);
+    --tab-active-bg: rgba(124, 58, 237, 0.25);
+    --tag-bg: rgba(124, 58, 237, 0.12);
+    --tag-text: #A78BFA;
+    --quote-border: #F59E0B;
+    --quote-bg: rgba(245, 158, 11, 0.05);
+    --tl-time: #A78BFA;
+    --scrollbar-track: #12121E;
+    --scrollbar-thumb: #2D1B69;
+    --btn-primary-bg: #7C3AED;
+    --btn-primary-hover: #6D28D9;
+    --btn-primary-text: #FFFFFF;
+    --btn-ghost-bg: rgba(124, 58, 237, 0.08);
+    --btn-ghost-hover: rgba(124, 58, 237, 0.15);
+    --theme-icon: '🌆';
+    --header-title-color: #FFFFFF;
+    --header-sub-color: rgba(255, 255, 255, 0.75);
+}
+
+/* --- 主题 2: 晨曦书斋 --- */
+[data-theme="dawn"] {
+    --bg-deepest: #FAF8F5;
+    --bg-surface: #F5F1EC;
+    --bg-elevated: #EDE8E0;
+    --bg-active: #E0D8CC;
+    --border-subtle: rgba(180, 150, 120, 0.15);
+    --border-soft: rgba(180, 150, 120, 0.25);
+    --border-accent: rgba(180, 150, 120, 0.4);
+    --accent-primary: #8B6914;
+    --accent-glow: #C4A35A;
+    --accent-gold: #D4A017;
+    --accent-gold-light: #E8C86A;
+    --accent-coral: #C25A3A;
+    --accent-teal: #3A8B7A;
+    --text-primary: #2D2A24;
+    --text-secondary: #6B6560;
+    --text-tertiary: #9A9490;
+    --card-bg: rgba(245, 241, 236, 0.85);
+    --card-border: rgba(180, 150, 120, 0.18);
+    --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    --card-shadow-hover: 0 10px 40px rgba(139, 105, 20, 0.1);
+    --header-gradient: linear-gradient(135deg, #EDE8E0 0%, #E8DCC8 40%, #D4A017 70%, #C4A35A 100%);
+    --header-glow: 0 0 60px rgba(212, 160, 23, 0.08);
+    --stat-bg: rgba(237, 232, 224, 0.6);
+    --graph-bg: #FAF8F5;
+    --graph-node-main: #8B6914;
+    --graph-node-sub: #D4A017;
+    --graph-node-rel: #C25A3A;
+    --graph-edge: rgba(196, 163, 90, 0.25);
+    --graph-edge-highlight: rgba(212, 160, 23, 0.5);
+    --tab-bg: rgba(237, 232, 224, 0.5);
+    --tab-active-bg: rgba(139, 105, 20, 0.1);
+    --tag-bg: rgba(139, 105, 20, 0.08);
+    --tag-text: #8B6914;
+    --quote-border: #D4A017;
+    --quote-bg: rgba(212, 160, 23, 0.04);
+    --tl-time: #8B6914;
+    --scrollbar-track: #EDE8E0;
+    --scrollbar-thumb: #C4A35A;
+    --btn-primary-bg: #8B6914;
+    --btn-primary-hover: #7A5C12;
+    --btn-primary-text: #FFFFFF;
+    --btn-ghost-bg: rgba(139, 105, 20, 0.06);
+    --btn-ghost-hover: rgba(139, 105, 20, 0.12);
+    --theme-icon: '📖';
+    --header-title-color: #2D2A24;
+    --header-sub-color: rgba(45, 42, 36, 0.6);
+}
+
+/* --- 主题 3: 深空极光 --- */
+[data-theme="aurora"] {
+    --bg-deepest: #060B18;
+    --bg-surface: #0C1428;
+    --bg-elevated: #141E3A;
+    --bg-active: #1C2850;
+    --border-subtle: rgba(56, 189, 248, 0.12);
+    --border-soft: rgba(56, 189, 248, 0.2);
+    --border-accent: rgba(56, 189, 248, 0.35);
+    --accent-primary: #38BDF8;
+    --accent-glow: #7DD3FC;
+    --accent-gold: #A78BFA;
+    --accent-gold-light: #C4B5FD;
+    --accent-coral: #34D399;
+    --accent-teal: #22D3EE;
+    --text-primary: #E8EEFF;
+    --text-secondary: #94A3B8;
+    --text-tertiary: #64748B;
+    --card-bg: rgba(12, 20, 40, 0.75);
+    --card-border: rgba(56, 189, 248, 0.15);
+    --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --card-shadow-hover: 0 12px 48px rgba(56, 189, 248, 0.12);
+    --header-gradient: linear-gradient(135deg, #060B18 0%, #0C2848 40%, #38BDF8 75%, #A78BFA 100%);
+    --header-glow: 0 0 80px rgba(56, 189, 248, 0.1);
+    --stat-bg: rgba(12, 20, 40, 0.6);
+    --graph-bg: #060B18;
+    --graph-node-main: #38BDF8;
+    --graph-node-sub: #A78BFA;
+    --graph-node-rel: #34D399;
+    --graph-edge: rgba(56, 189, 248, 0.25);
+    --graph-edge-highlight: rgba(167, 139, 250, 0.5);
+    --tab-bg: rgba(12, 20, 40, 0.5);
+    --tab-active-bg: rgba(56, 189, 248, 0.15);
+    --tag-bg: rgba(56, 189, 248, 0.1);
+    --tag-text: #7DD3FC;
+    --quote-border: #A78BFA;
+    --quote-bg: rgba(167, 139, 250, 0.05);
+    --tl-time: #7DD3FC;
+    --scrollbar-track: #0C1428;
+    --scrollbar-thumb: #1E3A6A;
+    --btn-primary-bg: #38BDF8;
+    --btn-primary-hover: #0EA5E9;
+    --btn-primary-text: #060B18;
+    --btn-ghost-bg: rgba(56, 189, 248, 0.06);
+    --btn-ghost-hover: rgba(56, 189, 248, 0.12);
+    --theme-icon: '🌌';
+    --header-title-color: #FFFFFF;
+    --header-sub-color: rgba(255, 255, 255, 0.7);
+}
+
+/* ============================================
+   🌱 全局样式
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg-deepest);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+    transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+::selection {
+    background: var(--accent-primary);
+    color: #fff;
+}
+
+/* ============================================
+   🎯 Header — 暮色标题区
+   ============================================ */
+.header {
+    background: var(--header-gradient);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--header-glow);
+}
+.header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+}
+.header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+    opacity: 0.4;
+}
+.header h1 {
+    font-family: 'Playfair Display', 'Georgia', serif;
+    font-size: 2.2em;
+    font-weight: 800;
+    color: var(--header-title-color);
+    letter-spacing: 0.02em;
+    position: relative;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.header .sub {
+    font-size: 0.95em;
+    color: var(--header-sub-color);
+    margin-top: 10px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+}
+.header .meta {
+    font-size: 0.78em;
+    opacity: 0.5;
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+}
+
+/* ============================================
+   🎴 统计卡片
+   ============================================ */
+.stats {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: -24px auto 28px;
+    max-width: 820px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 2;
+}
+.stat-card {
+    background: var(--stat-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px 28px;
+    text-align: center;
+    flex: 1;
+    min-width: 110px;
+    transition: all 0.3s ease;
+}
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-soft);
+    box-shadow: var(--card-shadow-hover);
+}
+.stat-card .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-glow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+}
+.stat-card .label {
+    font-size: 0.75em;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+}
+
+/* ============================================
+   📑 Tabs
+   ============================================ */
+.tabs {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin: 16px auto 6px;
+    flex-wrap: wrap;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+}
+.tab-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: var(--tab-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.88em;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.tab-btn:hover {
+    border-color: var(--border-soft);
+    color: var(--text-primary);
+    background: var(--btn-ghost-hover);
+    transform: translateY(-1px);
+}
+.tab-btn.active {
+    background: var(--tab-active-bg);
+    color: var(--accent-glow);
+    border-color: var(--border-accent);
+    font-weight: 600;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.08);
+}
+
+/* ============================================
+   📦 Tab 内容
+   ============================================ */
+.tab-content {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+    animation: fadeUp 0.35s ease;
+}
+.tab-content.active { display: block; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   🕸️ 知识图谱
+   ============================================ */
+#graph-container {
+    width: 100%;
+    height: 520px;
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    background: var(--graph-bg);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+}
+
+/* ============================================
+   📇 概念卡片
+   ============================================ */
+.concept-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+    box-shadow: var(--card-shadow);
+}
+.concept-card:hover {
+    border-color: var(--border-soft);
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px);
+}
+.concept-card .cc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.concept-card .cc-badge {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-glow));
+    color: #fff;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85em;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Playfair Display', serif;
+    box-shadow: 0 2px 12px rgba(124, 58, 237, 0.3);
+}
+.concept-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2em;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+.concept-card .cc-summary {
+    color: var(--text-secondary);
+    font-size: 0.92em;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+.concept-card .cc-detail {
+    color: var(--text-tertiary);
+    font-size: 0.85em;
+    line-height: 1.8;
+}
+.concept-card .cc-tags {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.concept-card .tag-label {
+    font-size: 0.78em;
+    color: var(--text-tertiary);
+    font-weight: 500;
+}
+.concept-card .tag-rel {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 14px;
+    font-size: 0.78em;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+.concept-card .tag-rel:hover {
+    border-color: var(--border-soft);
+    transform: translateY(-1px);
+}
+
+/* ============================================
+   💬 引用 & 时间线
+   ============================================ */
+.quote {
+    border-left: 3px solid var(--quote-border);
+    padding: 10px 16px;
+    margin: 10px 0;
+    color: var(--text-secondary);
+    font-style: italic;
+    font-size: 0.9em;
+    background: var(--quote-bg);
+    border-radius: 0 8px 8px 0;
+    font-family: 'Playfair Display', serif;
+    line-height: 1.7;
+}
+.tl-item {
+    display: flex;
+    gap: 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+.tl-item:hover {
+    background: var(--btn-ghost-bg);
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-time {
+    color: var(--tl-time);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    white-space: nowrap;
+    min-width: 54px;
+    padding-top: 2px;
+    font-weight: 500;
+}
+.tl-text {
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    line-height: 1.6;
+}
+
+/* ============================================
+   📝 全文
+   ============================================ */
+.full-text-content {
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    line-height: 2;
+    white-space: pre-wrap;
+    box-shadow: var(--card-shadow);
+}
+
+.hint {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 0.78em;
+    margin: 6px 0 20px;
+    letter-spacing: 0.02em;
+}
+
+/* ============================================
+   🎨 主题切换器
+   ============================================ */
+.theme-switcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    gap: 6px;
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 8px 10px;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+}
+.theme-switcher:hover {
+    border-color: var(--border-soft);
+    box-shadow: var(--card-shadow-hover);
+}
+.theme-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 1.1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    background: transparent;
+    position: relative;
+}
+.theme-btn:hover {
+    background: var(--btn-ghost-hover);
+    transform: translateY(-2px);
+}
+.theme-btn.active {
+    border-color: var(--accent-primary);
+    background: var(--tab-active-bg);
+    box-shadow: 0 0 16px rgba(124, 58, 237, 0.15);
+}
+.theme-btn .tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72em;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    border: 1px solid var(--border-subtle);
+}
+.theme-btn:hover .tooltip {
+    opacity: 1;
+}
+
+/* ============================================
+   📱 响应式
+   ============================================ */
+@media (max-width: 640px) {
+    .header { padding: 36px 16px 32px; }
+    .header h1 { font-size: 1.6em; }
+    .stats { gap: 8px; margin: -16px auto 20px; }
+    .stat-card { padding: 14px 16px; min-width: 80px; }
+    .stat-card .num { font-size: 1.4em; }
+    .tab-btn { padding: 8px 14px; font-size: 0.82em; }
+    .concept-card { padding: 18px; }
+    #graph-container { height: 380px; }
+    .theme-switcher { bottom: 16px; right: 16px; padding: 6px 8px; }
+    .theme-btn { width: 32px; height: 32px; font-size: 0.95em; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<div class="header">
+    <h1>{{TITLE}} 🌿</h1>
+    <div class="sub"><span data-i18n="subtitle">基于视频内容自动构建的数字知识花园</span></div>
+    <div class="meta"><span data-i18n="vid-label">视频 ID</span>: {{VIDEO_ID}} · {{CONCEPT_COUNT}} <span data-i18n="num-concepts">个概念</span> · {{TIMELINE_COUNT}} <span data-i18n="num-timeline">条时间线</span></div>
+</div>
+
+<!-- ===== Stats ===== -->
+<div class="stats">
+    <div class="stat-card"><div class="num">{{CONCEPT_COUNT}}</div><div class="label"><span data-i18n="stat-concepts">核心概念</span></div></div>
+    <div class="stat-card"><div class="num">{{EDGE_COUNT}}</div><div class="label"><span data-i18n="stat-relations">关联关系</span></div></div>
+    <div class="stat-card"><div class="num">{{TIMELINE_COUNT}}</div><div class="label"><span data-i18n="stat-timeline">时间片段</span></div></div>
+    <div class="stat-card"><div class="num">{{CHAR_COUNT}}</div><div class="label"><span data-i18n="stat-chars">总字符数</span></div></div>
+</div>
+
+<!-- ===== Tabs ===== -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('graph')">🕸️ <span data-i18n="tab-graph">知识图谱</span></button>
+    <button class="tab-btn" onclick="switchTab('concepts')">📚 <span data-i18n="tab-concepts">概念</span> ({{CONCEPT_COUNT}})</button>
+    <button class="tab-btn" onclick="switchTab('timeline')">⏱ <span data-i18n="tab-timeline">时间线</span></button>
+    <button class="tab-btn" onclick="switchTab('fulltext')">📝 <span data-i18n="tab-fulltext">全文</span></button>
+</div>
+
+<div class="hint"><span data-i18n="graph-hint">💡 拖拽节点查看关联 · 滚轮缩放 · 悬停查看概要</span></div>
+
+<!-- ===== Tab: Graph ===== -->
+<div id="tab-graph" class="tab-content active">
+    <div id="graph-container"></div>
+</div>
+
+<!-- ===== Tab: Concepts ===== -->
+<div id="tab-concepts" class="tab-content">
+    {{CONCEPT_CARDS}}
+</div>
+
+<!-- ===== Tab: Timeline ===== -->
+<div id="tab-timeline" class="tab-content">
+    {{TIMELINE_HTML}}
+</div>
+
+<!-- ===== Tab: Full Text ===== -->
+<div id="tab-fulltext" class="tab-content">
+    <div class="full-text-content">{{FULL_TEXT}}</div>
+</div>
+
+<!-- ===== Theme Switcher ===== -->
+<div class="theme-switcher">
+    <button class="theme-btn active" data-theme="dusk" onclick="setTheme('dusk')" title="暮色花园">
+        🌆<span class="tooltip" data-i18n="theme-dusk">暮色花园</span>
+    </button>
+    <button class="theme-btn" data-theme="dawn" onclick="setTheme('dawn')" title="晨曦书斋">
+        📖<span class="tooltip" data-i18n="theme-dawn">晨曦书斋</span>
+    </button>
+    <button class="theme-btn" data-theme="aurora" onclick="setTheme('aurora')" title="深空极光">
+        🌌<span class="tooltip" data-i18n="theme-aurora">深空极光</span>
+    </button>
+</div>
+
+<script>
+// ===== Theme Switcher =====
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('infogarden-theme', theme);
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.theme-btn[data-theme="${theme}"]`).classList.add('active');
+}
+// Load saved theme
+(function() {
+    const saved = localStorage.getItem('infogarden-theme');
+    if (saved && ['dusk','dawn','aurora'].includes(saved)) {
+        document.documentElement.setAttribute('data-theme', saved);
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        const btn = document.querySelector(`.theme-btn[data-theme="${saved}"]`);
+        if (btn) btn.classList.add('active');
+    }
+})();
+
+// ===== Tab Switcher =====
+function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name)?.classList.add('active');
+    document.querySelector(`.tab-btn[onclick*="'${name}'"]`)?.classList.add('active');
+    if (name === 'graph') {
+        const container = document.getElementById('graph-container');
+        if (container && network) {
+            setTimeout(() => network.redraw(), 100);
+            setTimeout(() => network.fit(), 300);
+        }
+    }
+}
+
+// ===== Graph Data =====
+const nodesData = {{NODES_JSON}};
+const edgesData = {{EDGES_JSON}};
+const container = document.getElementById('graph-container');
+const nodes = new vis.DataSet(nodesData);
+const edges = new vis.DataSet(edgesData);
+const options = {
+    nodes: {
+        shape: 'dot',
+        size: 18,
+        font: {
+            face: 'Inter',
+            size: 13,
+            color: '#E8E4F0',
+            strokeWidth: 2,
+            strokeColor: '#0B0B14'
+        },
+        borderWidth: 2,
+        shadow: {
+            enabled: true,
+            size: 8,
+            x: 0,
+            y: 2,
+            color: 'rgba(0,0,0,0.4)'
+        }
+    },
+    edges: {
+        smooth: { type: 'curvedCW', roundness: 0.15 },
+        color: { color: 'rgba(167,139,250,0.25)', highlight: 'rgba(245,158,11,0.5)', hover: 'rgba(167,139,250,0.4)' },
+        width: 1.2,
+        arrows: { to: { enabled: true, scaleFactor: 0.6 } }
+    },
+    physics: {
+        solver: 'forceAtlas2Based',
+        forceAtlas2Based: { gravitationalConstant: -40, centralGravity: 0.005, springLength: 180, springConstant: 0.02 },
+        stabilization: { iterations: 150 }
+    },
+    groups: {
+        1: { color: { background: '#7C3AED', border: '#A78BFA' }, shape: 'dot', size: 24 },
+        2: { color: { background: '#F59E0B', border: '#FCD34D' }, shape: 'dot', size: 20 },
+        3: { color: { background: '#E94560', border: '#FB7185' }, shape: 'dot', size: 16 },
+    },
+    interaction: {
+        hover: true,
+        tooltipDelay: 200,
+        zoomView: true,
+        dragView: true
+    },
+    layout: {
+        improvedLayout: true
+    }
+};
+const network = new vis.Network(container, { nodes, edges }, options);
+network.on('click', function(params) {
+    if (params.nodes.length > 0) {
+        const nodeId = params.nodes[0];
+        const conceptDiv = document.querySelector(`.concept-card[data-id="${nodeId}"]`);
+        if (conceptDiv) {
+            switchTab('concepts');
+            conceptDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            conceptDiv.style.borderColor = '#A78BFA';
+            conceptDiv.style.boxShadow = '0 0 30px rgba(167,139,250,0.15)';
+            setTimeout(() => {
+                conceptDiv.style.borderColor = '';
+                conceptDiv.style.boxShadow = '';
+            }, 2500);
+        }
+    }
+});
+</script>
+</body>
+</html>
