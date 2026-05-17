@@ -71,9 +71,7 @@ class ExtractRequest(BaseModel):
     @classmethod
     def validate_url(cls, v: str) -> str:
         v = v.strip()
-        parsed = urlparse(v)
-        if not parsed.scheme or not parsed.netloc:
-            raise ValueError("Invalid URL — must include scheme and host (e.g. https://...)")
+        # Don't require scheme/netloc — let identify_source handle messy URLs
         return v
 
 

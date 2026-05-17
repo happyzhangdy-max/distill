@@ -100,7 +100,9 @@ async function extract(){
     if(data.job_id) {
       await pollStatus(data.job_id);
     } else {
-      statusText.textContent = '提取失败：' + (data.detail || '未知错误');
+      const detail = data.detail;
+      const msg = typeof detail === 'string' ? detail : (detail?.[0]?.msg || JSON.stringify(detail) || '未知错误');
+      statusText.textContent = '提取失败：' + msg;
     }
   } catch(e) { statusText.textContent = '网络错误：' + e.message; }
   btn.disabled = false;
