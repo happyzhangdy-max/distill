@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distill 知萃 — 视频变知识花园</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: #0B0B14;
+  color: #E8E4F0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-image: radial-gradient(ellipse at 20% 50%, rgba(108,92,231,0.08) 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 20%, rgba(0,206,201,0.06) 0%, transparent 50%);
+}
+.container{max-width:640px;width:100%;text-align:center}
+.logo{font-size:3.5rem;font-weight:700;background:linear-gradient(135deg,#6c5ce7,#00cec9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{color:#888;margin:0.5rem 0 2.5rem;font-size:1rem}
+.tag{display:inline-block;background:rgba(108,92,231,0.15);color:#a29bfe;padding:0.2rem 0.8rem;border-radius:20px;font-size:0.8rem;margin-bottom:2rem}
+.input-group{
+  display:flex;gap:8px;background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);border-radius:14px;
+  padding:4px;margin-bottom:1rem
+}
+.input-group input{
+  flex:1;background:transparent;border:none;padding:14px 16px;
+  color:#E8E4F0;font-size:1rem;outline:none
+}
+.input-group input::placeholder{color:#555}
+.input-group button{
+  background:linear-gradient(135deg,#6c5ce7,#00cec9);border:none;
+  color:#fff;padding:14px 28px;border-radius:10px;font-size:1rem;
+  font-weight:600;cursor:pointer;transition:opacity 0.2s;white-space:nowrap
+}
+.input-group button:hover{opacity:0.9}
+.input-group button:disabled{opacity:0.5;cursor:not-allowed}
+.hint{color:#555;font-size:0.85rem;margin-bottom:2.5rem}
+.hint a{color:#6c5ce7;text-decoration:none}
+.hint a:hover{color:#a29bfe}
+.sources{display:flex;gap:6px;justify-content:center;margin-bottom:2rem}
+.source{background:rgba(255,255,255,0.04);padding:4px 12px;border-radius:6px;font-size:0.75rem;color:#666;border:1px solid rgba(255,255,255,0.04)}
+#status{display:none;margin-top:1.5rem;padding:1rem;background:rgba(0,206,201,0.08);border-radius:12px;border:1px solid rgba(0,206,201,0.15)}
+#status .spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(0,206,201,0.2);border-top-color:#00cec9;border-radius:50%;animation:spin 0.8s linear infinite;margin-right:10px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.5rem}
+.feature{background:rgba(255,255,255,0.02);padding:1.2rem;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+.feature .icon{font-size:1.5rem;margin-bottom:0.5rem}
+.feature h3{font-size:0.9rem;margin-bottom:0.3rem;color:#ccc}
+.feature p{font-size:0.75rem;color:#666;line-height:1.4}
+footer{margin-top:3rem;color:#444;font-size:0.8rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="tag">✨ Distill 知萃 v1.0</div>
+  <div class="logo">Distill 知萃</div>
+  <p class="sub">粘贴视频链接，AI 自动提炼为交互式知识花园</p>
+  <div class="sources">
+    <span class="source">▶ YouTube</span>
+    <span class="source">📺 Bilibili</span>
+    <span class="source">🎧 播客</span>
+  </div>
+  <div class="input-group">
+    <input id="urlInput" type="url" placeholder="粘贴 YouTube / Bilibili 视频链接…" autofocus>
+    <button id="extractBtn" onclick="extract()">提炼 →</button>
+  </div>
+  <div id="status"><span class="spinner"></span><span id="statusText">AI 正在分析视频内容…</span></div>
+  <div class="hint">试试 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">示例视频</a></div>
+  <div class="features">
+    <div class="feature"><div class="icon">🧠</div><h3>智能提炼</h3><p>AI 自动提取核心概念与关联</p></div>
+    <div class="feature"><div class="icon">🌐</div><h3>双语输出</h3><p>英文/日文视频 → 中英双语花园</p></div>
+    <div class="feature"><div class="icon">🎨</div><h3>三种主题</h3><p>暮色 · 晨曦 · 极光，自由切换</p></div>
+  </div>
+  <footer>Powered by DeepSeek AI · 腾讯云香港</footer>
+</div>
+<script>
+const API_BASE = 'http://43.129.244.66:8767';  // 腾讯云后端
+async function extract(){
+  const url = document.getElementById('urlInput').value.trim();
+  if(!url) return alert('请粘贴视频链接');
+  const btn = document.getElementById('extractBtn');
+  const status = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  btn.disabled = true; status.style.display = 'block'; statusText.textContent = 'AI 正在分析视频内容…';
+  try {
+    const r = await fetch(API_BASE + '/api/extract', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({url})
+    });
+    const data = await r.json();
+    if(data.job_id) {
+      await pollStatus(data.job_id);
+    } else {
+      statusText.textContent = '提取失败：' + (data.detail || '未知错误');
+    }
+  } catch(e) { statusText.textContent = '网络错误：' + e.message; }
+  btn.disabled = false;
+}
+async function pollStatus(jobId){
+  const statusText = document.getElementById('statusText');
+  const steps = ['AI 正在提取字幕…','AI 正在识别核心概念…','AI 正在构建知识图谱…','AI 正在翻译…','AI 正在渲染花园…','即将完成…'];
+  let i = 0;
+  const interval = setInterval(() => { statusText.textContent = steps[i % steps.length]; i++; }, 4000);
+  try {
+    while(true){
+      const r = await fetch(API_BASE + '/api/status/' + jobId);
+      const data = await r.json();
+      if(data.status === 'done'){
+        clearInterval(interval);
+        window.location.href = API_BASE + '/api/format/' + data.video_id + '/garden_html';
+        return;
+      }
+      if(data.status === 'error'){
+        clearInterval(interval);
+        statusText.textContent = '❌ 处理失败：' + (data.error || '未知错误');
+        return;
+      }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  } catch(e) { clearInterval(interval); throw e; }
+}
+document.getElementById('urlInput').addEventListener('keydown', e => { if(e.key === 'Enter') extract(); });
+</script>
+</body>
+</html>

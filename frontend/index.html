@@ -80,6 +80,7 @@ footer{margin-top:3rem;color:#444;font-size:0.8rem}
   <footer>Powered by DeepSeek AI · 腾讯云香港</footer>
 </div>
 <script>
+const API_BASE = 'http://43.129.244.66:8767';  // 腾讯云后端
 async function extract(){
   const url = document.getElementById('urlInput').value.trim();
   if(!url) return alert('请粘贴视频链接');
@@ -88,7 +89,7 @@ async function extract(){
   const statusText = document.getElementById('statusText');
   btn.disabled = true; status.style.display = 'block'; statusText.textContent = 'AI 正在分析视频内容…';
   try {
-    const r = await fetch('/api/extract', {
+    const r = await fetch(API_BASE + '/api/extract', {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({url})
     });
@@ -108,11 +109,11 @@ async function pollStatus(jobId){
   const interval = setInterval(() => { statusText.textContent = steps[i % steps.length]; i++; }, 4000);
   try {
     while(true){
-      const r = await fetch('/api/status/' + jobId);
+      const r = await fetch(API_BASE + '/api/status/' + jobId);
       const data = await r.json();
       if(data.status === 'done'){
         clearInterval(interval);
-        window.location.href = '/api/format/' + data.video_id + '/garden_html';
+        window.location.href = API_BASE + '/api/format/' + data.video_id + '/garden_html';
         return;
       }
       if(data.status === 'error'){
