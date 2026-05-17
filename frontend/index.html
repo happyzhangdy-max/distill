@@ -82,8 +82,11 @@ footer{margin-top:3rem;color:#444;font-size:0.8rem}
 <script>
 const API_BASE = 'https://distillai.online';  // 腾讯云后端（Caddy HTTPS）
 async function extract(){
-  const url = document.getElementById('urlInput').value.trim();
-  if(!url) return alert('请粘贴视频链接');
+  const raw = document.getElementById('urlInput').value.trim();
+  if(!raw) return alert('请粘贴视频链接');
+  // 清理：手机复制可能带标题，只提取第一个 http/https URL
+  const m = raw.match(/https?:\/\/[^\s]+/);
+  const url = m ? m[0] : raw;
   const btn = document.getElementById('extractBtn');
   const status = document.getElementById('status');
   const statusText = document.getElementById('statusText');

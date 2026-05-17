@@ -54,6 +54,17 @@ class BaseSource(ABC):
 _source_registry: dict[str, type[BaseSource]] = {}
 
 
+import re
+
+
+def _extract_url(text: str) -> str:
+    """Extract the first http:// or https:// URL from text (handles mobile copy with prepended title)."""
+    m = re.search(r"https?://[^\s]+", text)
+    if m:
+        return m.group(0)
+    return text
+
+
 def register_source(source_cls: type[BaseSource]) -> type[BaseSource]:
     """Decorator to register a source plugin."""
     _source_registry[source_cls.name.lower()] = source_cls
@@ -67,8 +78,11 @@ def identify_source(url: str) -> tuple[str, str, type[BaseSource]]:
     Returns (source_name, resource_id, source_class).
     Raises ValueError if no plugin matches.
     """
+    # Clean URL: strip any text before the first http:// or https://
+    clean_url = _extract_url(url)
+
     for name, cls in _source_registry.items():
-        rid = cls.match_url(url)
+        rid = cls.match_url(clean_url)
         if rid is not None:
             return name, rid, cls
     raise ValueError(
