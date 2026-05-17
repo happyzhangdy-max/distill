@@ -80,7 +80,7 @@ footer{margin-top:3rem;color:#444;font-size:0.8rem}
   <footer>Powered by DeepSeek AI · 腾讯云香港</footer>
 </div>
 <script>
-const API_BASE = 'http://43.129.244.66:8767';  // 腾讯云后端
+const API_BASE = 'https://distillai.online';  // 腾讯云后端（Caddy HTTPS）
 async function extract(){
   const url = document.getElementById('urlInput').value.trim();
   if(!url) return alert('请粘贴视频链接');
