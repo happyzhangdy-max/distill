@@ -56,7 +56,7 @@ def _get_deepseek_client():
 @with_retry(max_retries=3, delay=2.0, backoff=2.0)
 def _deepseek_chat_completion(client, prompt, system_msg="You are a knowledge extraction expert. Output ONLY valid JSON."):
     """Call DeepSeek API with retry logic."""
-    return client.chat.completions.create(
+    kwargs = dict(
         model="deepseek-chat",
         messages=[
             {"role": "system", "content": system_msg},
@@ -65,41 +65,55 @@ def _deepseek_chat_completion(client, prompt, system_msg="You are a knowledge ex
         max_tokens=4096,
         temperature=0.3,
     )
+    # response_format requires system prompt to mention "JSON"
+    if "json" in system_msg.lower() or "json" in prompt.lower():
+        kwargs["response_format"] = {"type": "json_object"}
+    return client.chat.completions.create(**kwargs)
 
-# ---------------------------------------------------------------------------
-# Transcript fetching (with retry)
-# ---------------------------------------------------------------------------
 
-@with_retry(max_retries=2, delay=1.0, backoff=2.0)
-def fetch_transcript(video_id, lang_pref=None):
-    """Fetch YouTube transcript. Kept for backward compatibility; new code uses source plugins."""
-    if lang_pref is None:
-        lang_pref = ["zh-TW", "zh-Hans", "zh-Hant", "en"]
-    api = YouTubeTranscriptApi()
-    for lang in lang_pref:
-        try:
-            tr = api.fetch(video_id, languages=[lang])
-            break
-        except Exception:
+def _safe_parse_json(content: str) -> list | dict:
+    """Parse JSON with fallbacks for common DeepSeek output issues."""
+    # Strip markdown code fences
+    s = content.strip()
+    if s.startswith("```"):
+        parts = s.split("```", 2)
+        if len(parts) >= 3:
+            s = parts[1]
+            if s.startswith("json"):
+                s = s[4:]
+        s = s.strip()
+
+    if not s:
+        raise RuntimeError("Empty response from DeepSeek")
+
+    # Try standard parse first
+    try:
+        return json.loads(s)
+    except json.JSONDecodeError as e:
+        pass
+
+    # Fallback: try to find a complete JSON object/array
+    # DeepSeek with response_format wraps in ```
+    for opener, closer in [("{", "}"), ("[", "]")]:
+        start = s.find(opener)
+        if start == -1:
             continue
-    else:
-        raise RuntimeError(f"No subtitles for {video_id}")
-    snips, txt = [], ""
-    for s in tr:
-        snips.append({
-            "start": s.start,
-            "text": s.text,
-            "duration": getattr(s, "duration", None),
-        })
-        txt += s.text + " "
-    return {
-        "video_id": video_id,
-        "language": tr.language,
-        "language_code": tr.language_code,
-        "snippets": snips,
-        "full_text": txt.strip(),
-        "snippet_count": len(snips),
-    }
+        # Find the matching closer from the right
+        end = s.rfind(closer)
+        if end > start:
+            candidate = s[start:end + 1]
+            try:
+                return json.loads(candidate)
+            except json.JSONDecodeError:
+                continue
+
+    raise RuntimeError(
+        f"Failed to parse DeepSeek response as JSON: {s[:300]}"
+    )
+
+# ---------------------------------------------------------------------------
+# Transcript fetching — delegated to source plugins (YouTubeSource.fetch_transcript etc.)
+# via process_url() below.
 
 # ---------------------------------------------------------------------------
 # DeepSeek concept extraction
@@ -149,12 +163,7 @@ def _translate_concepts(concepts, language_code):
         system_msg="You are a professional translator. Output ONLY valid JSON.",
     )
     content = r.choices[0].message.content.strip()
-    if content.startswith("```"):
-        content = content.split("```")[1]
-        if content.startswith("json"):
-            content = content[4:]
-        content = content.strip()
-    translated = json.loads(content)
+    translated = _safe_parse_json(content)
 
     for i, tc in enumerate(translated):
         if i < len(concepts):
@@ -185,12 +194,7 @@ def analyze_concepts(transcript):
     client = _get_deepseek_client()
     r = _deepseek_chat_completion(client, prompt)
     content = r.choices[0].message.content.strip()
-    if content.startswith("```"):
-        content = content.split("```")[1]
-        if content.startswith("json"):
-            content = content[4:]
-        content = content.strip()
-    concepts = json.loads(content)
+    concepts = _safe_parse_json(content)
     return {
         "concepts": concepts,
         "total_tokens": r.usage.total_tokens,
