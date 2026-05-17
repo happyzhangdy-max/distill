@@ -13,6 +13,12 @@ services:
       - infogarden_outputs:/app/outputs
       - ./.env:/app/.env:ro
       - ../frontend:/app/../frontend:ro
+      - ./playwright_youtube.py:/app/playwright_youtube.py:ro
+      - ./cookies.txt:/app/cookies.txt:rw
+      - ./sources:/app/sources:ro
+      - ./transcriber.py:/app/transcriber.py:ro
+      - ./extractor.py:/app/extractor.py:ro
+      - ./infographic.py:/app/infographic.py:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]

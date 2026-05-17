@@ -135,6 +135,7 @@ def _download_youtube_audio(url: str, output_path: str, max_duration: int | None
     """Download audio from a YouTube video using yt-dlp."""
     cmd = [
         "yt-dlp", "-x", "--audio-format", "mp3",
+        "--cookies", "/app/cookies.txt",
         "--remote-components", "ejs:github",
         "--js-runtimes", "node",
         "-o", output_path,

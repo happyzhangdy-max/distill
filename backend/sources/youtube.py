@@ -10,6 +10,13 @@ from urllib.parse import parse_qs, urlparse
 
 from .base import BaseSource, register_source
 
+# Optional: Playwright fallback for sign-in blocked videos
+try:
+    from playwright_youtube import get_subtitles, download_subtitle
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+
 # Optional: transcriber fallback for videos without subtitles
 try:
     from transcriber import transcribe_url
@@ -18,7 +25,8 @@ except ImportError:
     HAS_TRANSCRIBER = False
 
 # yt-dlp common args
-_YTDLP_BASE = ["yt-dlp", "--remote-components", "ejs:github", "--js-runtimes", "node"]
+_COOKIES_FILE = "/app/cookies.txt"
+_YTDLP_BASE = ["yt-dlp", "--cookies", _COOKIES_FILE, "--remote-components", "ejs:github", "--js-runtimes", "node"]
 
 
 @register_source
@@ -55,7 +63,7 @@ class YouTubeSource(BaseSource):
         sub_langs = set()
         for lang in lang_pref:
             sub_langs.add(lang)
-            # Add common variants
+            # Add common variants (yt-dlp uses exact codes like "en-US")
             if lang == "zh":
                 sub_langs.add("zh-Hans")
                 sub_langs.add("zh-Hant")
@@ -78,10 +86,46 @@ class YouTubeSource(BaseSource):
             # Check for bot/sign-in errors
             stderr_lower = result.stderr.lower()
             if "sign in" in stderr_lower or "bot" in stderr_lower:
-                raise RuntimeError(
-                    "该YouTube视频需要登录验证，服务器 IP 被 YouTube 限制访问。"
-                    "请尝试：1) 使用其他视频 2) 联系管理员添加 cookies 支持"
-                )
+                # Fall back to Playwright (full browser) to bypass IP restrictions
+                if HAS_PLAYWRIGHT:
+                    if status_update:
+                        status_update("extracting", "正在通过浏览器获取视频信息...")
+                    logger.info("yt-dlp blocked, falling back to Playwright for %s", video_id)
+                    subs = get_subtitles(f"https://youtu.be/{video_id}")
+                    if subs:
+                        # Download and parse the first matching subtitle (VTT format)
+                        for sub in subs:
+                            content = download_subtitle(sub["url"], fmt="vtt")
+                            if content:
+                                lang_code = sub["languageCode"]
+                                snips, txt = self._parse_vtt_content(content)
+                                return {
+                                    "video_id": video_id,
+                                    "language": sub.get("name", lang_code),
+                                    "language_code": lang_code,
+                                    "snippets": snips,
+                                    "full_text": txt.strip(),
+                                    "snippet_count": len(snips),
+                                }
+                            # Try JSON format as fallback
+                            content = download_subtitle(sub["url"], fmt="json3")
+                            if content:
+                                lang_code = sub["languageCode"]
+                                snips, txt = self._parse_json3_content(content)
+                                return {
+                                    "video_id": video_id,
+                                    "language": sub.get("name", lang_code),
+                                    "language_code": lang_code,
+                                    "snippets": snips,
+                                    "full_text": txt.strip(),
+                                    "snippet_count": len(snips),
+                                }
+                    logger.warning("Playwright fallback also failed for %s", video_id)
+                else:
+                    raise RuntimeError(
+                        "该YouTube视频需要登录验证，服务器 IP 被 YouTube 限制访问。"
+                        "请尝试：1) 使用其他视频 2) 联系管理员添加 cookies 支持"
+                    )
 
             # Check which subtitle files were downloaded
             sub_files = []
@@ -215,6 +259,60 @@ class YouTubeSource(BaseSource):
             if current_start is not None and current_text.strip():
                 snips.append({"start": current_start, "text": current_text.strip()})
                 txt += current_text.strip() + " "
+        return snips, txt
+
+    def _parse_vtt_content(self, content: str) -> tuple[list, str]:
+        """Parse WebVTT subtitle content string (from timedtext API)."""
+        import re
+        snips, txt = [], ""
+        current_start = None
+        current_text = ""
+        time_pat = re.compile(r"(\d{2}:\d{2}:\d{2}\.\d{3})")
+        tag_pat = re.compile(r"<[^>]+>|\[.*?\]")
+
+        def flush():
+            nonlocal current_text, current_start, txt
+            if current_start is not None and current_text.strip():
+                snips.append({"start": current_start, "text": current_text.strip()})
+                txt += current_text.strip() + " "
+            current_start = None
+            current_text = ""
+
+        for line in content.splitlines():
+            line = line.strip()
+            if "-->" in line:
+                flush()
+                m = time_pat.search(line)
+                if m:
+                    parts = m.group(1).split(":")
+                    secs = int(parts[0]) * 3600 + int(parts[1]) * 60 + float(parts[2])
+                    current_start = secs
+            elif line and not line.startswith("WEBVTT") and not line.startswith("NOTE"):
+                clean = tag_pat.sub("", line).strip()
+                if clean:
+                    current_text += " " + clean
+            else:
+                if current_text.strip():
+                    flush()
+        flush()
+        return snips, txt
+
+    def _parse_json3_content(self, content: str) -> tuple[list, str]:
+        """Parse YouTube timedtext JSON3 format subtitle content."""
+        import json
+        snips, txt = [], ""
+        try:
+            data = json.loads(content)
+            events = data.get("events", [])
+            for ev in events:
+                segs = ev.get("segs", [])
+                text = "".join(s.get("utf8", "") for s in segs)
+                t_start = ev.get("tStartMs", 0) / 1000.0
+                if text.strip():
+                    snips.append({"start": t_start, "text": text.strip()})
+                    txt += text.strip() + " "
+        except (json.JSONDecodeError, KeyError):
+            pass
         return snips, txt
 
     def get_metadata(self, video_id: str) -> dict:

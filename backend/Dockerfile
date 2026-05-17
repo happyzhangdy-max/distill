@@ -43,6 +43,7 @@ COPY sources/ sources/
 COPY formats/ formats/
 COPY templates/ templates/
 COPY transcriber.py .
+COPY playwright_youtube.py .
 COPY infographic.py .
 COPY extractor.py .
 COPY main.py .
