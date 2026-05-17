@@ -40,9 +40,6 @@ body{
 }
 .input-group button:hover{opacity:0.9}
 .input-group button:disabled{opacity:0.5;cursor:not-allowed}
-.hint{color:#555;font-size:0.85rem;margin-bottom:2.5rem}
-.hint a{color:#6c5ce7;text-decoration:none}
-.hint a:hover{color:#a29bfe}
 .sources{display:flex;gap:6px;justify-content:center;margin-bottom:2rem}
 .source{background:rgba(255,255,255,0.04);padding:4px 12px;border-radius:6px;font-size:0.75rem;color:#666;border:1px solid rgba(255,255,255,0.04)}
 #status{display:none;margin-top:1.5rem;padding:1rem;background:rgba(0,206,201,0.08);border-radius:12px;border:1px solid rgba(0,206,201,0.15)}
@@ -71,13 +68,12 @@ footer{margin-top:3rem;color:#444;font-size:0.8rem}
     <button id="extractBtn" onclick="extract()">提炼 →</button>
   </div>
   <div id="status"><span class="spinner"></span><span id="statusText">AI 正在分析视频内容…</span></div>
-  <div class="hint">试试 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">示例视频</a></div>
   <div class="features">
     <div class="feature"><div class="icon">🧠</div><h3>智能提炼</h3><p>AI 自动提取核心概念与关联</p></div>
-    <div class="feature"><div class="icon">🌐</div><h3>双语输出</h3><p>英文/日文视频 → 中英双语花园</p></div>
-    <div class="feature"><div class="icon">🎨</div><h3>三种主题</h3><p>暮色 · 晨曦 · 极光，自由切换</p></div>
+    <div class="feature"><div class="icon">🌐</div><h3>多语言支持</h3><p>中 / 英 / 日 三种语言视频，智能识别自动提炼</p></div>
+    <div class="feature"><div class="icon">📝</div><h3>Markdown 导出</h3><p>支持 MD 文件导出，构建自己的知识花园</p></div>
   </div>
-  <footer>Powered by DeepSeek AI · 腾讯云香港</footer>
+  <footer>Powered by 多个大模型 AI · 腾讯云香港</footer>
 </div>
 <script>
 const API_BASE = 'https://distillai.online';  // 腾讯云后端（Caddy HTTPS）
