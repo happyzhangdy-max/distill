@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="知萃深度导读：把值得保存的知识，重新组织成新手也能读懂、可以反复查阅的互动讲义。">
+  <meta name="theme-color" content="#f5f2e8">
+  <link rel="canonical" href="https://知萃.com/learn/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="知萃">
+  <meta property="og:title" content="知萃深度导读｜把知识讲到真正懂">
+  <meta property="og:description" content="不只摘要信息，而是把复杂主题重组成可理解、可练习、可追溯的新手导读。">
+  <meta property="og:url" content="https://知萃.com/learn/">
+  <meta property="og:image" content="https://知萃.com/learn/ai-agent/ai-agent-cover.png">
+  <title>知萃深度导读｜把知识讲到真正懂</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211b;
+      --muted: #667168;
+      --paper: #f5f2e8;
+      --surface: #fffdf7;
+      --line: #d8ddd2;
+      --green: #146b59;
+      --green-dark: #0f4f43;
+      --orange: #f06b3e;
+      --yellow: #f2c14e;
+      --shadow: 0 24px 70px rgba(29, 44, 34, .11);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(242, 193, 78, .18), transparent 27rem),
+        radial-gradient(circle at 10% 38%, rgba(20, 107, 89, .10), transparent 30rem),
+        var(--paper);
+      font: 16px/1.75 Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(216, 221, 210, .86);
+      background: rgba(245, 242, 232, .90);
+      backdrop-filter: blur(18px);
+    }
+    .nav {
+      width: min(1160px, calc(100% - 40px));
+      min-height: 68px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 850; }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px 12px 12px 4px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 8px 22px rgba(20, 107, 89, .20);
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 700; }
+    .nav-links a:hover { color: var(--green); }
+
+    main { width: min(1160px, calc(100% - 40px)); margin: auto; }
+    .hero {
+      min-height: 560px;
+      padding: clamp(76px, 10vw, 132px) 0 86px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(330px, .92fr);
+      align-items: center;
+      gap: clamp(38px, 7vw, 86px);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      color: var(--orange);
+      font-size: .78rem;
+      font-weight: 900;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 30px; height: 2px; background: currentColor; }
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(3rem, 7vw, 6.6rem);
+      line-height: .98;
+      letter-spacing: -.065em;
+    }
+    .hero-copy > p { max-width: 660px; margin: 28px 0 0; color: var(--muted); font-size: clamp(1.04rem, 1.8vw, 1.25rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .button {
+      min-height: 48px;
+      padding: 12px 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      text-decoration: none;
+      font-weight: 850;
+      box-shadow: 0 10px 28px rgba(29, 44, 34, .06);
+    }
+    .button.primary { color: white; border-color: var(--green); background: var(--green); }
+    .button.primary:hover { background: var(--green-dark); }
+
+    .signal-card {
+      position: relative;
+      min-height: 390px;
+      padding: 34px;
+      overflow: hidden;
+      border: 1px solid rgba(20, 107, 89, .18);
+      border-radius: 36px;
+      color: white;
+      background: #101a16;
+      box-shadow: var(--shadow);
+    }
+    .signal-card::before,
+    .signal-card::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(104, 201, 179, .26);
+      border-radius: 50%;
+    }
+    .signal-card::before { width: 320px; height: 320px; right: -105px; bottom: -95px; }
+    .signal-card::after { width: 200px; height: 200px; right: -38px; bottom: -34px; }
+    .signal-label { color: #75d7c1; font-size: .76rem; font-weight: 900; letter-spacing: .12em; }
+    .signal-card h2 { max-width: 340px; margin: 78px 0 0; font-size: clamp(2rem, 4vw, 3.35rem); line-height: 1.06; }
+    .signal-card p { max-width: 330px; color: #b9c9c0; }
+    .signal-dot {
+      position: absolute;
+      right: 65px;
+      bottom: 66px;
+      width: 18px;
+      height: 18px;
+      border: 4px solid #101a16;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 26px rgba(242, 193, 78, .7);
+    }
+
+    .stats {
+      margin: 0 0 100px;
+      padding: 24px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .stat { padding: 10px 26px; border-right: 1px solid var(--line); }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child { border-right: 0; }
+    .stat strong { display: block; color: var(--green); font-size: 2rem; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: .9rem; }
+
+    .section-label { color: var(--orange); font-size: .78rem; font-weight: 900; letter-spacing: .12em; }
+    .section-title { max-width: 780px; margin: 10px 0 32px; font-size: clamp(2.1rem, 5vw, 4rem); line-height: 1.06; letter-spacing: -.04em; }
+    .guide-card {
+      display: grid;
+      grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .guide-cover { min-height: 480px; background: #090d10; }
+    .guide-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+    .guide-body { padding: clamp(32px, 6vw, 72px); display: flex; flex-direction: column; justify-content: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 5px 10px; border-radius: 999px; color: var(--green); background: #e8f1eb; font-size: .75rem; font-weight: 850; }
+    .guide-body h3 { margin: 24px 0 14px; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.06; }
+    .guide-body p { max-width: 600px; margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .guide-meta { margin: 28px 0; color: var(--ink); font-weight: 800; }
+
+    .principles { padding: 118px 0 100px; }
+    .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .principle { padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255, 253, 247, .72); }
+    .principle b { display: block; margin-bottom: 10px; color: var(--green); font-size: 1.16rem; }
+    .principle p { margin: 0; color: var(--muted); }
+
+    .next-note {
+      margin-bottom: 100px;
+      padding: 32px;
+      border-left: 5px solid var(--orange);
+      border-radius: 0 20px 20px 0;
+      background: var(--surface);
+    }
+    .next-note strong { display: block; margin-bottom: 6px; }
+    .next-note p { margin: 0; color: var(--muted); }
+    footer { padding: 34px 0 46px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .footer-inner { width: min(1160px, calc(100% - 40px)); margin: auto; }
+
+    @media (max-width: 780px) {
+      .nav { width: min(100% - 28px, 1160px); }
+      .nav-links a:first-child { display: none; }
+      main { width: min(100% - 34px, 1160px); }
+      .hero { min-height: auto; padding-top: 76px; grid-template-columns: 1fr; }
+      h1 { font-size: clamp(3.2rem, 16vw, 5.2rem); }
+      .signal-card { min-height: 330px; }
+      .stats { grid-template-columns: 1fr; }
+      .stat, .stat:first-child { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .stat:last-child { border-bottom: 0; }
+      .guide-card { grid-template-columns: 1fr; }
+      .guide-cover { min-height: 400px; max-height: 540px; }
+      .principle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="/"><span class="brand-mark">萃</span><span>知萃</span></a>
+      <div class="nav-links">
+        <a href="/library">个人知识影库</a>
+        <a href="/">回到知萃首页</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Distill Guides</span>
+        <h1>把知识，<br>讲到真正懂。</h1>
+        <p>知萃深度导读不是把长文压成几条摘要，而是重新组织概念、例子和练习，让复杂主题变成一条新手也能走完的路。</p>
+        <div class="actions">
+          <a class="button primary" href="/learn/ai-agent/">开始第一份导读</a>
+          <a class="button" href="#principles">我们怎样重讲知识</a>
+        </div>
+      </div>
+      <aside class="signal-card" aria-label="深度导读定位">
+        <span class="signal-label">EXTRACT → REBUILD → UNDERSTAND</span>
+        <h2>不止收藏。<br>让知识再次被调用。</h2>
+        <p>从信息到心智模型，从“看过”到“会用”。</p>
+        <span class="signal-dot" aria-hidden="true"></span>
+      </aside>
+    </section>
+
+    <section class="stats" aria-label="导读中心概览">
+      <div class="stat"><strong>01</strong><span>已发布深度专题</span></div>
+      <div class="stat"><strong>10 章</strong><span>把一个技术主题讲完整</span></div>
+      <div class="stat"><strong>40+</strong><span>生活类比与工程案例</span></div>
+    </section>
+
+    <section aria-labelledby="featured-title">
+      <span class="section-label">FEATURED GUIDE</span>
+      <h2 class="section-title" id="featured-title">从会用 AI，到看懂 AI 怎么做事。</h2>
+      <article class="guide-card">
+        <div class="guide-cover"><img src="/learn/ai-agent/ai-agent-cover.png" alt="AI Agent 新手互动讲义封面" width="1003" height="1568"></div>
+        <div class="guide-body">
+          <div class="chips"><span class="chip">零基础</span><span class="chip">互动讲义</span><span class="chip">工程案例</span></div>
+          <h3>AI Agent 新手互动讲义</h3>
+          <p>依据李博杰的开源书《深入理解 AI Agent》重新组织。每个抽象概念，先看生活类比，再看具体例子，最后才进入工程含义。</p>
+          <div class="guide-meta">5 册 · 10 章 · 40+ 案例 · 术语表 · 自测</div>
+          <div><a class="button primary" href="/learn/ai-agent/">进入互动讲义 →</a></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="principles" id="principles" aria-labelledby="principles-title">
+      <span class="section-label">HOW WE DISTILL</span>
+      <h2 class="section-title" id="principles-title">深度导读不是原文的缩写。</h2>
+      <div class="principle-grid">
+        <article class="principle"><b>先搭心智模型</b><p>先让你知道整个主题在回答什么问题，再进入细节。</p></article>
+        <article class="principle"><b>每个概念都给例子</b><p>用新同事、旅行助理、餐厅预订等具体场景，让抽象设计可以被想象。</p></article>
+        <article class="principle"><b>保留来源与边界</b><p>区分原书事实、教学性转述和自创案例，需要时可以继续追溯。</p></article>
+      </div>
+    </section>
+
+    <aside class="next-note">
+      <strong>这是知萃的独立导读中心。</strong>
+      <p>后续主题会按“一个专题，一套可独立更新的讲义”的方式加入，不影响知萃主站和个人知识影库。</p>
+    </aside>
+  </main>
+
+  <footer><div class="footer-inner">知萃 DistillAI · 把内容里的知识萃取出来，变成可以继续使用的能力。</div></footer>
+</body>
+</html>
